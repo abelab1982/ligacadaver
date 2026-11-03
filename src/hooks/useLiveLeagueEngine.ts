@@ -282,11 +282,13 @@ export const useLiveLeagueEngine = (options?: LeagueEngineOptions) => {
     saveStoredCode(predictionCode);
     syncCodeToUrl(predictionCode);
   }, [predictionCode]);
-  const [activeTournament, setActiveTournament] = useState<TournamentTab>(() => {
-    // Auto-detect: if Apertura has no FT matches left (all 153 are FT), show Clausura
-    // Otherwise show Apertura
-    return 'A';
-  });
+  const [activeTournament, setActiveTournamentState] = useState<TournamentTab>('A');
+  const tournamentInitializedRef = useRef(false);
+  const setActiveTournament = useCallback((tournament: TournamentTab) => {
+    // A user's choice always takes precedence over automatic selection.
+    tournamentInitializedRef.current = true;
+    setActiveTournamentState(tournament);
+  }, []);
   // Auto-detect current round: first round with at least one non-FT match
   // If a manual override is provided via options (from admin config), use that instead
   const autoDetectedRoundA = useMemo(() => {
@@ -329,17 +331,19 @@ export const useLiveLeagueEngine = (options?: LeagueEngineOptions) => {
     Object.fromEntries(initialTeams.map(t => [t.id, 0]))
   );
 
-  // Auto-detect active tournament
+  // Choose the initial tournament once, after the first successful fetch.
   useEffect(() => {
+    if (loading || error || tournamentInitializedRef.current) return;
+    tournamentInitializedRef.current = true;
     const aperturaAllFT = aperturaFixtures.length > 0 && aperturaFixtures.every(f => f.status === 'FT');
     const clausuraHasActivity = clausuraFixtures.some(f => f.status === 'FT' || f.status === 'LIVE');
     
     if (aperturaAllFT || clausuraHasActivity) {
       if (aperturaAllFT && !clausuraFixtures.every(f => f.status === 'FT')) {
-        setActiveTournament('C');
+        setActiveTournamentState('C');
       }
     }
-  }, [aperturaFixtures, clausuraFixtures]);
+  }, [loading, error, aperturaFixtures, clausuraFixtures]);
 
   // Get fixtures for active tournament view
   const getActiveFixtures = useCallback((tournament: TournamentTab) => {

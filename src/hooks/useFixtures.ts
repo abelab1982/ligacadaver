@@ -58,10 +58,12 @@ export function useFixtures() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const mountedRef = useRef(true);
+  const hasLoadedRef = useRef(false);
 
   // Fetch fixtures via raw fetch (no Supabase JS client = no auth interference)
   const fetchFixtures = useCallback(async () => {
-    setLoading(true);
+    // Background updates must keep the current UI and its local state mounted.
+    if (!hasLoadedRef.current) setLoading(true);
     console.log("[useFixtures] fetching via raw REST API...");
     setError(null);
 
@@ -88,13 +90,17 @@ export function useFixtures() {
         if (data && data.length > 0) {
           setFixtures(data.map(mapDbToFixture));
         }
+        hasLoadedRef.current = true;
         setLoading(false);
         return;
       } catch (err) {
         console.error(`Error fetching fixtures (attempt ${attempt}/${maxRetries}):`, err);
         if (attempt === maxRetries) {
           if (mountedRef.current) {
-            setError(err instanceof Error ? err.message : "Failed to fetch fixtures");
+            // Keep the last successful results visible if a refresh fails.
+            if (!hasLoadedRef.current) {
+              setError(err instanceof Error ? err.message : "Failed to fetch fixtures");
+            }
             setLoading(false);
           }
         } else {
