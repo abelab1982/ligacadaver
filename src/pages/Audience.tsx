@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { SearchConsole, type SearchReport } from "@/components/SearchConsole";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, RefreshCw } from "lucide-react";
 import { Seo } from "@/components/Seo";
 import { useAuth } from "@/contexts/AuthContext";
@@ -8,7 +9,7 @@ import { clubs } from "@/data/market2027.mjs";
 import { summarize } from "@/lib/audience.mjs";
 
 type Row={ago:number;metric:string;segment:string;n:number};
-type Report={today:string;rows:Row[]};
+type Report={today:string;rows:Row[];google?:SearchReport};
 const labels:Record<string,string>={
   direct:"Directo o sin referencia",other:"Otras referencias",google:"Google",search:"Otros buscadores",
   whatsapp:"WhatsApp",shared:"Enlace compartido",x:"X",paid:"Publicidad",internal:"Interno",
@@ -80,6 +81,8 @@ function Metrics({report,days}:{report:Report;days:number}){
 
 export default function Audience(){
   const {user,isAdmin,loading}=useAuth();
+  const [params]=useSearchParams();
+  const google=params.get("vista")==="google";
   const [report,setReport]=useState<Report>();
   const [days,setDays]=useState(7);
   const [busy,setBusy]=useState(false);
@@ -99,13 +102,19 @@ export default function Audience(){
       <Link to="/admin" className="inline-flex gap-2 items-center text-sm"><ArrowLeft size={16}/> Administración</Link>
       <h1 className="text-3xl font-extrabold">Audiencia</h1>
       {loading?<p>Cargando…</p>:!user?<Link to="/login">Iniciar sesión</Link>:!isAdmin?<p>Se requiere acceso de administrador.</p>:<>
-        <div className="flex flex-wrap items-center gap-2 text-sm">
+        <nav className="flex gap-5 border-b text-sm font-bold" aria-label="Audiencia">
+          {[["Sitio","/admin/audiencia"],["Google Search Console","/admin/audiencia?vista=google"]].map(([label,to],i)=>
+            <Link to={to} key={to} aria-current={google===Boolean(i)?"page":undefined}
+              className={"pb-3 "+(google===Boolean(i)?"text-primary border-b-2 border-primary":"text-muted-foreground")}>{label}</Link>)}
+        </nav>
+        {!google&&<div className="flex flex-wrap items-center gap-2 text-sm">
           {[1,7,28].map(n=><button key={n} aria-pressed={days===n} className={"border px-3 py-2 rounded-lg "+(days===n?"bg-primary text-primary-foreground":"")} onClick={()=>setDays(n)}>{n===1?"Hoy":n+" días"}</button>)}
           <button onClick={refresh} disabled={busy} className="p-2 border rounded-lg" aria-label="Actualizar"><RefreshCw size={18} className={busy?"animate-spin":""}/></button>
           <a className="text-primary inline-flex items-center gap-1 sm:ml-auto py-2" href="https://vercel.com/abels-projects-0b02acf2/ligacadaver/analytics" target="_blank" rel="noreferrer">Visitantes en Vercel <ArrowUpRight size={16}/></a>
-        </div>
+        </div>}
         {error&&<p role="alert">No se pudo actualizar el informe. Vuelve a intentarlo.</p>}
-        {report&&<Metrics report={report} days={days}/>}
+        {busy&&!report&&<p role="status">Cargando datos…</p>}
+        {report&&(google?(report.google?<SearchConsole data={report.google}/>:<p>Sin informes de Google disponibles.</p>):<Metrics report={report} days={days}/>)}
       </>}
     </main>
   </div>;
