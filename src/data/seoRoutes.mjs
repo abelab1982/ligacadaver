@@ -1,3 +1,6 @@
+import { radar, posts } from "./xPosts2027.mjs";
+import { cases } from "./marketReviews2027.mjs";
+import { ranking, minimumResolved } from "../lib/marketRanking.mjs";
 import { clubs, cutoff, marketPath, categories, describe, statusOf } from "./market2027.mjs";
 import { fixtures2026 } from "./archive2026.mjs";
 /**
@@ -62,7 +65,9 @@ export const zones = [
 ];
 export const primaryLinks = [
   { path: "/", label: "Mercado de pases 2027" },
-  { path: "/2027?ver=x", label: "El mercado en X" },
+  { path: "/2027/radar", label: "El mercado en X" },
+  { path: "/2027/radar/fuentes", label: "Fuentes por club" },
+  { path: "/2027/radar/ranking", label: "Aciertos de periodistas" },
   { path: archive.path, label: "Histórico 2026" },
   { path: "/goleadores", label: "Tabla de goleadores" },
   { path: "/pizarra", label: "Pizarra táctica" },
@@ -70,13 +75,13 @@ export const primaryLinks = [
 ];
 
 const marketSections = clubs.map(club => ({
-  heading: club.name,
+  heading: club.name, link: marketPath(club),
   paragraphs: Object.entries(categories).flatMap(([key, label]) => club[key].map(m =>
     label + " · " + m.player + " · " + describe(key, m) + " · " + statusOf(key, m) + " (" + m.source.label + ")")),
 }));
 const market = {
   path: "/2027",
-  title: "Liga 1 2027 | Altas, bajas y voceados por equipo",
+  title: "Fichajes Liga 1 Perú 2027 | Altas, bajas y voceados",
   description: "Revisa los fichajes, salidas y posibles refuerzos del fútbol peruano. Consulta anuncios y versiones de prensa por club.",
   heading: "Mercado de pases · Liga 1 2027",
   intro: "Corte al " + cutoff + ". Los voceados son versiones de prensa pendientes de confirmación.",
@@ -86,11 +91,31 @@ const market = {
 export const staticRoutes = [
   { ...market, path: "/", priority: "1.0" },
   market,
+  {
+    path:"/2027/radar",title:"Radar de fichajes Liga 1 Perú 2027 | Reportes en X",
+    heading:"El mercado en X", intro:"Comunicados de clubes y reportes de periodistas sobre el mercado de pases de la Liga 1 2027.",
+    description:"Consulta las publicaciones sobre fichajes del fútbol peruano. Filtra por equipo o periodista y revisa la fuente original de cada movimiento.",
+    sections:posts.map(p=>({heading:p.player,paragraphs:[p.author+" · "+p.context]})),priority:"0.9",changefreq:"daily",
+  },
+  {
+    path:"/2027/radar/fuentes",title:"Periodistas y cuentas de la Liga 1 por equipo | Liga 1 Calc",
+    heading:"Fuentes por equipo",intro:"Quién cubre el mercado de pases de Universitario, Alianza Lima, Sporting Cristal, Melgar, Cienciano y Sport Boys.",
+    description:"Encuentra periodistas y cuentas oficiales para seguir los fichajes de seis clubes del fútbol peruano en X.",
+    sections:clubs.filter(c=>radar[c.id]).map(c=>({heading:c.name,link:marketPath(c),paragraphs:radar[c.id].map(a=>a.name+" · @"+a.handle+" · "+a.reason)})),
+    priority:"0.7",changefreq:"weekly",
+  },
+  {
+    path:"/2027/radar/ranking",title:"Aciertos de periodistas en fichajes de Liga 1 Perú 2027",
+    heading:"Aciertos del mercado",intro:"La tasa de aciertos aparece desde "+minimumResolved+" pronósticos resueltos por periodista. Una negociación abierta no cuenta como fallo.",
+    description:"Compara pronósticos de fichajes con los anuncios de los clubes. Revisa aciertos, fallos y casos pendientes por periodista.",
+    sections:ranking(cases).map(r=>({heading:r.author,paragraphs:[r.hits+" aciertos · "+r.misses+" fallos · "+r.pending+" pendientes"]})),
+    priority:"0.8",changefreq:"daily",
+  },
   ...clubs.map((c, i) => ({
     ...market, path: marketPath(c), heading: "Mercado de pases de " + c.name + " para 2027",
     title: "Fichajes de " + c.name + " 2027 | Liga 1 Calc",
-    description: "Altas, bajas y voceados de " + c.name + " para 2027. Revisa las fuentes, los préstamos y los posibles fichajes.",
-    sections: [marketSections[i]], priority: "0.8",
+    description: c.name+" en la Liga 1 2027. Revisa "+c.altas.length+" altas, "+c.bajas.length+" bajas y "+c.voceados.length+" posibles movimientos. Distingue los anuncios del club de los reportes de prensa.",
+    sections: [{...marketSections[i],link:undefined}], priority: "0.8",
   })),
   archive,
   {

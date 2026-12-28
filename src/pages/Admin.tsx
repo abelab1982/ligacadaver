@@ -384,6 +384,7 @@ export default function AdminPage() {
 
         <QuickScoreEntry onSaved={fetchFixtures} />
 
+        <Button className="mb-4 mr-2" variant="outline" onClick={() => navigate("/admin/audiencia")}>Audiencia</Button>
         <Button className="mb-4" variant="outline" onClick={() => navigate("/admin/radar")}>Radar de X · Revisión y presupuesto</Button>
         {/* Default Round Config */}
         <Card className="mb-6">
@@ -738,4 +739,4 @@ export default function AdminPage() {
       </Dialog>
     </div>
   );
-}
+}

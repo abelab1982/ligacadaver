@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { clubs, marketPath } from "@/data/market2027.mjs";
+import { ShareMarket } from "./ShareMarket";
+import { measure } from "@/lib/measurement";
 import MarketRanking from "./MarketRanking";
 import { getTeamLogo } from "@/data/teamLogos";
 import { forMove, selectPosts, radar, radarTeams, sourceCount } from "@/data/xPosts2027.mjs";
@@ -101,11 +103,11 @@ function Report({ post, compact = false }: { post: Post; compact?: boolean }) {
       ))}
     </div>}
     <div className="flex flex-wrap gap-x-4 gap-y-1 items-center mt-3 text-sm">
-      <button type="button" className="action" aria-expanded={open} onClick={() => setOpen(!open)}>
+      <button type="button" className="action" aria-expanded={open} onClick={() => {if(!open)measure("post_open");setOpen(!open)}}>
         {open ? "Ocultar mensaje" : "Ver mensaje aquí"}
       </button>
-      <a className="inline-flex items-center py-3 gap-1" href={post.url} target="_blank" rel="noopener noreferrer">Abrir en X <ArrowUpRight size={14}/></a>
-      <a className="underline underline-offset-4 py-3 text-muted-foreground" href={post.article} target="_blank" rel="noopener noreferrer">Ver nota</a>
+      <a className="inline-flex items-center py-3 gap-1" href={post.url} onClick={()=>measure("source_open")} target="_blank" rel="noopener noreferrer">Abrir en X <ArrowUpRight size={14}/></a>
+      <a className="underline underline-offset-4 py-3 text-muted-foreground" href={post.article} onClick={()=>measure("source_open")} target="_blank" rel="noopener noreferrer">Ver nota</a>
     </div>
     {open && <EmbeddedPost id={post.id} />}
   </article>;
@@ -124,11 +126,10 @@ export function MovePosts({ club, player, category }: {club: string; player: str
 }
 
 function radarUrl(club = "", handle = "", directory = false) {
-  const params = new URLSearchParams({ ver: "x" });
-  if (directory) params.set("vista", "fuentes");
+  const params = new URLSearchParams();
   if (club) params.set("club", club);
   if (handle) params.set("autor", handle);
-  return "/2027?" + params;
+  return "/2027/radar"+(directory?"/fuentes":"")+(params.size?"?"+params:"");
 }
 
 const teams = radarTeams.map(id => clubs.find(c => c.id === id)!);
@@ -181,7 +182,7 @@ function Sources({ selected }: { selected: string }) {
 
 export default function XMarket() {
   const [params, setParams] = useSearchParams();
-  const view = params.get("vista");
+  const view = useLocation().pathname.split("/").filter(Boolean).at(-1);
   const directory = view === "fuentes";
   const scores = view === "ranking";
   const club = clubs.find(c => c.id === params.get("club") && selectPosts(c.id).length)?.id || "";
@@ -192,14 +193,14 @@ export default function XMarket() {
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start" });
   }, [view]);
-  const filter = (team: string, handle = "") => setParams(radarUrl(team,handle).split("?")[1], {replace:true});
+  const filter = (team: string, handle = "") => setParams(radarUrl(team,handle).split("?")[1]||"", {replace:true});
   return <div ref={top} className="mx-auto max-w-2xl scroll-mt-20">
-    <Link to="/2027?ver=voceados" className="action mb-4"><ArrowLeft size={16} /> Volver al mercado</Link>
+    <Link to="/?ver=voceados" className="action mb-4"><ArrowLeft size={16} /> Volver al mercado</Link>
     <section className="market-hero">
       <div className="pitch" aria-hidden><div /></div>
       <div className="relative">
         <p className="kicker">Liga 1 Perú · 2027</p>
-        <h1 className="text-3xl font-extrabold tracking-tight my-2">El mercado en X</h1>
+        <h1 className="text-3xl font-extrabold tracking-tight my-2">{scores?"Aciertos del mercado":directory?"Fuentes por equipo":"El mercado en X"}</h1>
         <p className="text-sm text-slate-200">Selección editorial · Noviembre y diciembre de 2026</p>
       </div>
     </section>
@@ -207,13 +208,18 @@ export default function XMarket() {
       {[
         {title:"Mensajes", url:radarUrl(club), current:!directory && !scores},
         {title:"Fuentes", url:radarUrl(radarTeams.includes(club) ? club : "", "", true), current:directory},
-        {title:"Ranking", url:radarUrl(club) + "&vista=ranking", current:scores},
+        {title:"Ranking", url:"/2027/radar/ranking"+(club?"?club="+club:""), current:scores},
       ].map(tab => <Link key={tab.title} to={tab.url} aria-current={tab.current ? "page" : undefined}
         className={"rounded-xl text-center text-sm font-semibold py-3 border " +
           (tab.current ? "bg-primary/10 border-primary text-primary" : "bg-card hover:border-primary/50")}>
         {tab.title}
       </Link>)}
     </nav>
+    <div className="flex gap-2 flex-wrap mb-4">
+      <ShareMarket key={view} bucket={scores?"ranking":directory?"sources":"radar"}
+        path={"/2027/radar"+(scores?"/ranking":directory?"/fuentes":"")}
+        title={(scores?"Aciertos de periodistas":directory?"Fuentes por equipo":"Radar de fichajes")+" · Liga 1 2027"}/>
+    </div>
     {scores ? <MarketRanking club={club} /> : directory ? <Sources selected={radarTeams.includes(club) ? club : ""} /> : <>
     <div className="grid grid-cols-2 gap-2 my-4">
       <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por equipo" value={club} onChange={e => filter(e.target.value)}>

@@ -137,7 +137,7 @@ const breadcrumbs = (route) => {
     if (route.tournamentSlug) {
       items.push({
         name: route.tournamentSlug === "apertura" ? "Torneo Apertura" : "Torneo Clausura",
-        item: `${SITE_URL}/${route.tournamentSlug}/fecha-1`,
+        item: `${SITE_URL}/historico/2026/${route.tournamentSlug}/fecha-1`,
       });
     }
     items.push({ name: route.heading, item: `${SITE_URL}${route.path}` });
@@ -165,7 +165,7 @@ const renderSections = (sections = []) =>
   sections
     .map(
       (section) =>
-        `<section><h2>${escapeHtml(section.heading)}</h2>${section.paragraphs
+        `<section><h2>${section.link ? `<a href="${escapeHtml(section.link)}">${escapeHtml(section.heading)}</a>` : escapeHtml(section.heading)}</h2>${section.paragraphs
           .map((text) => `<p>${escapeHtml(text)}</p>`)
           .join("")}</section>`
     )
@@ -209,7 +209,7 @@ const renderRoundIndex = (route) => {
       .map((n) =>
         n === route.round && slug === route.tournamentSlug
           ? `<li><strong>Fecha ${n}</strong></li>`
-          : `<li><a href="/${slug}/fecha-${n}">Fecha ${n}</a></li>`
+          : `<li><a href="/historico/2026/${slug}/fecha-${n}">Fecha ${n}</a></li>`
       )
       .join("")}</ul>`;
 
@@ -219,7 +219,7 @@ const renderRoundIndex = (route) => {
       `<nav aria-label="Fechas del ${escapeHtml(tournaments[route.tournamentSlug].label)}">` +
       `<h2>Todas las fechas del ${escapeHtml(tournaments[route.tournamentSlug].label)}</h2>` +
       rounds(route.tournamentSlug) +
-      `<p><a href="/${other}/fecha-1">Ver las fechas del ${escapeHtml(tournaments[other].label)}</a></p>` +
+      `<p><a href="/historico/2026/${other}/fecha-1">Ver las fechas del ${escapeHtml(tournaments[other].label)}</a></p>` +
       `</nav>`
     );
   }
@@ -260,7 +260,8 @@ const renderBody = (route) =>
   ].join("");
 
 const renderHead = (route) => {
-  const url = `${SITE_URL}${route.path === "/2027" ? "/" : route.path}`;
+  const legacy=/^\/(equipos|apertura|clausura)\//.test(route.path);
+  const url = SITE_URL+(legacy?"/historico/2026":"")+(route.path==="/2027"?"/":route.path);
   const type = route.path.startsWith("/blog/") ? "article" : "website";
   return [
     `<title>${escapeHtml(route.title)}</title>`,
@@ -364,11 +365,11 @@ const main = async () => {
 
 /** The sitemap is generated from the same route table, so it can never drift. */
 const writeSitemap = async (allRoutes) => {
-  const today = new Date().toISOString().slice(0, 10);
+  // Deploy time is not a content modification date.
   const urls = allRoutes
     .map(
       (route) =>
-        `  <url>\n    <loc>${SITE_URL}${route.path === "/" ? "/" : route.path}</loc>\n    <lastmod>${today}</lastmod>\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${SITE_URL}${route.path === "/" ? "/" : route.path}</loc>\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>`
     )
     .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

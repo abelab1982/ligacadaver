@@ -14,6 +14,7 @@ const Archive2026 = lazy(() => import("./pages/Archive2026"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const LoginPage = lazy(() => import("./pages/Login"));
 const RegisterPage = lazy(() => import("./pages/Register"));
+const Audience = lazy(() => import("./pages/Audience"));
 const RadarAdmin = lazy(() => import("./pages/RadarAdmin"));
 const AdminPage = lazy(() => import("./pages/Admin"));
 const PizarraPage = lazy(() => import("./pages/Pizarra"));
@@ -50,6 +51,9 @@ const App = () => (
             <Route path="/" element={<Index />} />
 
             <Route path="/2027" element={<Index />} />
+            <Route path="/2027/radar" element={<Index />} />
+            <Route path="/2027/radar/fuentes" element={<Index />} />
+            <Route path="/2027/radar/ranking" element={<Index />} />
             <Route path="/2027/equipos/:slug" element={<Index />} />
             <Route path="/historico/2026" element={<Archive2026 />} />
             <Route path="/historico/2026/equipos/:slug" element={<TeamPage />} />
@@ -72,6 +76,7 @@ const App = () => (
             {/* Auth routes - lazy loaded + wrapped with AuthProvider */}
             <Route path="/login" element={<WithAuth><LoginPage /></WithAuth>} />
             <Route path="/registro" element={<WithAuth><RegisterPage /></WithAuth>} />
+            <Route path="/admin/audiencia" element={<WithAuth><Audience /></WithAuth>} />
             <Route path="/admin/radar" element={<WithAuth><RadarAdmin /></WithAuth>} />
             <Route path="/admin" element={<WithAuth><AdminPage /></WithAuth>} />
 

@@ -14,14 +14,14 @@ const getDataLayer = () => {
 };
 
 // Get current page path (without PII)
-const getPagePath = () => window.location.pathname + window.location.search;
+const getPagePath = () => window.location.pathname;
 
 // Track page view (for SPA navigation)
-export const trackPageView = () => {
+export const trackPageView = (path = getPagePath()) => {
   getDataLayer().push({
     event: "page_view",
-    page_path: getPagePath(),
-    page_location: window.location.href,
+    page_path: path,
+    page_location: window.location.origin + path,
     page_title: document.title,
   });
 };

@@ -30,7 +30,7 @@ export default function MarketRanking({club}: {club: string}) {
   const qualified = rows.filter(row => row.rate !== null).length;
   const selection = clubs.filter(c => posts.some(p => p.clubs[c.id]));
   function choose(team: string) {
-    setParams({ ver:"x", vista:"ranking", ...(team ? {club:team} : {}) }, { replace:true });
+    setParams(team ? {club:team} : {}, { replace:true });
   }
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
