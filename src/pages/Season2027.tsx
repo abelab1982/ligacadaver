@@ -7,6 +7,7 @@ import { clubs, categories, cutoff, describe, filterClubs, marketPath, statusOf 
 import { findRoute } from "@/data/seoRoutes.mjs";
 import { getTeamLogo } from "@/data/teamLogos";
 import { season, ready } from "@/data/season2027.mjs";
+import XMarket, { MovePosts } from "@/components/XMarket";
 import Simulator from "@/components/Simulator2027";
 import "./Season2027.css";
 
@@ -121,6 +122,7 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
               <a href={m.source.url} target="_blank" rel="noopener noreferrer" className="inline-flex gap-1 items-center py-2 underline underline-offset-4"
                 aria-label={"Fuente de " + m.player + " en " + m.source.label}>{m.source.label}<ArrowUpRight size={12} /></a>
             </div>
+            <MovePosts key={active + m.player} player={m.player} club={club.id} category={active} />
           </li>
         ))}
       </ul>
@@ -152,6 +154,11 @@ function Directory({ favorite }: { favorite: string }) {
       </div>
     </div>}
     {ready && <Simulator season={season} favorite={favorite} />}
+    <Link to="/2027?ver=x" className="panel club mt-3 flex items-center justify-between gap-2">
+      <div><h2 className="font-bold">El mercado en X</h2>
+        <p className="text-sm text-muted-foreground">Lo que publicaron periodistas y clubes</p></div>
+      <ChevronRight className="text-primary shrink-0" size={20} />
+    </Link>
     <MarketTabs counts={counts} />
     <div className="flex flex-wrap gap-2 mb-3">
       <label className="panel flex items-center gap-2 px-3 flex-auto">
@@ -188,6 +195,8 @@ function Directory({ favorite }: { favorite: string }) {
 
 export default function Season2027() {
   const { slug } = useParams();
+  const [search] = useSearchParams();
+  const showX = !slug && search.get("ver") === "x";
   const { active, announced } = useMarketView();
   const [favorite, setFavorite] = useState(readFavorite);
   const [warning, setWarning] = useState("");
@@ -200,18 +209,18 @@ export default function Season2027() {
     try { localStorage.setItem(key, next); }
     catch { setWarning("No se pudo guardar la preferencia en este navegador."); }
   }
-  return <div key={route.path} className="h-full overflow-y-auto bg-background custom-scrollbar">
+  return <div key={showX ? "x" : route.path} className="h-full overflow-y-auto bg-background custom-scrollbar">
     <Seo title={route.title} description={route.description} path={route.path} />
     <Header />
     <main className={"market mx-auto px-3 sm:px-6 pt-4 pb-16 " + (club ? "max-w-3xl" : "max-w-6xl")}>
       {warning && <p role="alert">{warning}</p>}
-      {club ? <ClubDetails key={active + String(announced)} club={club} favorite={favorite === club.id} toggle={toggle} /> : <Directory favorite={favorite} />}
-      <aside className="mt-5 text-sm text-muted-foreground leading-relaxed">
+      {showX ? <XMarket /> : club ? <ClubDetails key={active + String(announced)} club={club} favorite={favorite === club.id} toggle={toggle} /> : <Directory favorite={favorite} />}
+      {!showX && <aside className="mt-5 text-sm text-muted-foreground leading-relaxed">
         <p><strong className="text-emerald-400">Anunciado</strong> indica que la fuente recoge un anuncio del club.
           <strong className="text-foreground"> Reportado</strong> indica que lo publicó la prensa y aún no verificamos el anuncio.</p>
         <p className="mt-2">El mercado incluye préstamos y retornos. La lista de clubes es de seguimiento y no acredita su participación ni la inscripción de los jugadores.</p>
         <Link to="/historico/2026" className="action mt-5">Ver histórico 2026 <ChevronRight size={16} /></Link>
-      </aside>
+      </aside>}
     </main>
   </div>;
 }
