@@ -1,4 +1,4 @@
-import { clubs, cutoff, marketPath } from "./market2027.mjs";
+import { clubs, cutoff, marketPath, categories, describe, statusOf } from "./market2027.mjs";
 import { fixtures2026 } from "./archive2026.mjs";
 /**
  * Single source of truth for the SEO copy of every indexable route.
@@ -71,15 +71,15 @@ export const primaryLinks = [
 
 const marketSections = clubs.map(club => ({
   heading: club.name,
-  paragraphs: club.moves.map(m => m.player + (m.from ? " · " + m.from : "") +
-    " · " + m.kind + " · " + (m.announced ? "Anunciado" : "Reportado") + " (" + m.source.label + ")"),
+  paragraphs: Object.entries(categories).flatMap(([key, label]) => club[key].map(m =>
+    label + " · " + m.player + " · " + describe(key, m) + " · " + statusOf(key, m) + " (" + m.source.label + ")")),
 }));
 const market = {
   path: "/2027",
-  title: "Fichajes Liga 1 2027 | Refuerzos por equipo",
-  description: "Consulta las altas del fútbol peruano por club. Revisa anuncios, préstamos y retornos con la fuente de cada movimiento.",
+  title: "Liga 1 2027 | Altas, bajas y voceados por equipo",
+  description: "Revisa los fichajes, salidas y posibles refuerzos del fútbol peruano. Consulta anuncios y versiones de prensa por club.",
   heading: "Mercado de pases · Liga 1 2027",
-  intro: "Corte al " + cutoff + ". La cobertura del mercado no confirma la participación ni la inscripción de los jugadores.",
+  intro: "Corte al " + cutoff + ". Los voceados son versiones de prensa pendientes de confirmación.",
   sections: marketSections,
   priority: "0.9", changefreq: "daily",
 };
@@ -87,9 +87,9 @@ export const staticRoutes = [
   { ...archive, path: "/", title: "Calculadora Liga 1 | Resultados y cierre de 2026", priority: "1.0" },
   market,
   ...clubs.map((c, i) => ({
-    ...market, path: marketPath(c), heading: "Refuerzos de " + c.name + " para 2027",
+    ...market, path: marketPath(c), heading: "Mercado de pases de " + c.name + " para 2027",
     title: "Fichajes de " + c.name + " 2027 | Liga 1 Calc",
-    description: "Altas de " + c.name + " para 2027. " + c.moves.slice(0, 3).map(m => m.player).join(", ") + ". Consulta su procedencia y las fuentes.",
+    description: "Altas, bajas y voceados de " + c.name + " para 2027. Revisa las fuentes, los préstamos y los posibles fichajes.",
     sections: [marketSections[i]], priority: "0.8",
   })),
   archive,

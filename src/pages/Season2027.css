@@ -70,3 +70,59 @@
 }
 .market .crest img { width: 38px; height: 38px; object-fit: contain; }
 .market :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 2px; }
+
+.market-tabs {
+  display: grid;
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  gap: 4px;
+  margin: 1.3rem 0 .85rem;
+  padding: 4px;
+  background: hsl(var(--muted) / .65);
+  border-radius: 1rem;
+}
+.market-tabs button {
+  min-height: 46px;
+  padding: .42rem .15rem;
+  border-radius: .75rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: .25rem .45rem;
+  font-size: .9rem;
+  font-weight: 650;
+}
+.market-tabs button b {
+  font-size: .76rem;
+  border-radius: .6rem;
+  padding: .1rem .45rem;
+  background: hsl(var(--foreground) / .09);
+  font-variant-numeric: tabular-nums;
+}
+.market-tabs button[aria-pressed="true"] {
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+}
+.market-tabs button[aria-pressed="true"] b { background: rgb(0 0 0 / .1); }
+.market .move-status {
+  font-size: .75rem;
+  font-weight: 600;
+  padding: .18rem .5rem;
+  border-radius: .5rem;
+  color: hsl(var(--muted-foreground));
+  background: hsl(var(--muted));
+}
+.market .move-status.announced { background: #10b98117; color: #34d399; }
+.market .move-status.pending, .market .rumor-note {
+  background: hsl(var(--primary) / .09);
+  color: hsl(var(--primary));
+}
+.market .rumor-note {
+  margin-bottom: 1rem;
+  border-radius: .7rem;
+  padding: .75rem;
+  font-size: .82rem;
+}
+@media (max-width: 480px) {
+  .market-tabs button { flex-direction: column; font-size: .82rem; }
+}

@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { season, ready } from "../src/data/season2027.mjs";
-import { clubs, allMoves, filterClubs, marketPath } from "../src/data/market2027.mjs";
+import { clubs, allMoves, categories, describe, statusOf, filterClubs, marketPath } from "../src/data/market2027.mjs";
 import { teamsById, findRoute, allRoutes } from "../src/data/seoRoutes.mjs";
 import { fixtures2026, seasonTable, sanctions } from "../src/data/archive2026.mjs";
 import { validateSeason, standings } from "../src/lib/standings.mjs";
@@ -76,4 +76,42 @@ test("replays all 306 real fixtures including sanctions, ignoring picks on compl
   for (const t of replay.tables) {
     assert.deepEqual(standings(replay,t,fake).map(stats),seasonTable(t.id).teams.map(stats));
   }
+});
+
+test("all market tabs have traceable entries and rumors never count as announcements", () => {
+  for (const c of clubs) {
+    const route = findRoute(marketPath(c));
+    const names = new Set();
+    assert.ok(c.bajas.length > 0);
+    for (const key of Object.keys(categories)) {
+      for (const item of c[key]) {
+        assert.ok(!names.has(item.player), c.name + " duplicate " + item.player);
+        names.add(item.player);
+        assert.equal(new URL(item.source.url).protocol, "https:");
+        assert.ok(item.source.label && item.player && statusOf(key,item));
+        assert.ok(route.sections[0].paragraphs.some(p => p.includes(item.player) && p.includes(describe(key,item))));
+        if (key === "voceados") {
+          assert.ok(!item.announced && item.note && item.stage);
+          assert.equal(typeof item.outgoing, "boolean");
+        }
+      }
+    }
+  }
+  assert.deepEqual(filterClubs("", true, "voceados"), []);
+  assert.equal(filterClubs("ureña", false, "voceados")[0].id, "uni");
+  assert.equal(filterClubs("tapia", false, "voceados").length, 2);
+  assert.deepEqual(filterClubs("Carrillo", false, "altas"), []);
+  assert.equal(filterClubs("Estrada", false, "voceados").filter(c => c.moves[0].outgoing).length, 1);
+});
+
+test("reports, transfers, loans, returns and retirements retain the correct direction", () => {
+  const lookup = (id,category,player) => clubs.find(c => c.id === id)[category].find(m => m.player === player);
+  assert.equal(lookup("uni","altas","Jhonny Vidales").source.url, lookup("mel","bajas","Jhonny Vidales").source.url);
+  assert.equal(lookup("uni","voceados","Jhonny Vidales"), undefined);
+  assert.equal(lookup("uni","bajas","Aldo Corzo").kind, "Retiro");
+  assert.equal(lookup("jpi","bajas","Álvaro Rojas").kind, "Fin de préstamo");
+  assert.equal(lookup("cri","bajas","Flavio Alcedo").kind, "Préstamo");
+  assert.equal(lookup("com","bajas","Flavio Alcedo").to, "Sporting Cristal");
+  assert.equal(lookup("cie","altas","Flavio Alcedo").from, "Sporting Cristal");
+  assert.ok(filterClubs("", true, "bajas").flatMap(c => c.moves).every(m => m.announced));
 });

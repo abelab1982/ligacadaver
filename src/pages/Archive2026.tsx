@@ -41,7 +41,7 @@ export default function Archive2026() {
         {pathname === "/" && (
           <Link to="/2027" className="mb-5 flex items-center justify-between gap-2 rounded-xl border border-primary/40 bg-primary/10 px-4 py-3 hover:bg-primary/20">
             <span><strong className="block text-primary text-xs tracking-widest uppercase">Liga 1 · 2027</strong>
-              <span className="text-sm font-semibold">Revisa los refuerzos de tu equipo</span></span>
+              <span className="text-sm font-semibold">Altas, bajas y voceados de tu equipo</span></span>
             <span className="text-primary text-xl" aria-hidden>→</span>
           </Link>
         )}
