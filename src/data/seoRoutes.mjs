@@ -1,3 +1,4 @@
+import { clubs, cutoff, marketPath } from "./market2027.mjs";
 import { fixtures2026 } from "./archive2026.mjs";
 /**
  * Single source of truth for the SEO copy of every indexable route.
@@ -60,6 +61,7 @@ export const zones = [
   { label: "Descenso", detail: "FC Cajamarca y UTC" },
 ];
 export const primaryLinks = [
+  { path: "/2027", label: "Mercado de pases 2027" },
   { path: archive.path, label: "Histórico 2026" },
   { path: "/", label: "Calculadora Liga 1 2026" },
   { path: "/goleadores", label: "Tabla de goleadores" },
@@ -67,8 +69,29 @@ export const primaryLinks = [
   { path: "/blog", label: "Blog y predicciones" },
 ];
 
+const marketSections = clubs.map(club => ({
+  heading: club.name,
+  paragraphs: club.moves.map(m => m.player + (m.from ? " · " + m.from : "") +
+    " · " + m.kind + " · " + (m.announced ? "Anunciado" : "Reportado") + " (" + m.source.label + ")"),
+}));
+const market = {
+  path: "/2027",
+  title: "Fichajes Liga 1 2027 | Refuerzos por equipo",
+  description: "Consulta las altas del fútbol peruano por club. Revisa anuncios, préstamos y retornos con la fuente de cada movimiento.",
+  heading: "Mercado de pases · Liga 1 2027",
+  intro: "Corte al " + cutoff + ". La cobertura del mercado no confirma la participación ni la inscripción de los jugadores.",
+  sections: marketSections,
+  priority: "0.9", changefreq: "daily",
+};
 export const staticRoutes = [
   { ...archive, path: "/", title: "Calculadora Liga 1 | Resultados y cierre de 2026", priority: "1.0" },
+  market,
+  ...clubs.map((c, i) => ({
+    ...market, path: marketPath(c), heading: "Refuerzos de " + c.name + " para 2027",
+    title: "Fichajes de " + c.name + " 2027 | Liga 1 Calc",
+    description: "Altas de " + c.name + " para 2027. " + c.moves.slice(0, 3).map(m => m.player).join(", ") + ". Consulta su procedencia y las fuentes.",
+    sections: [marketSections[i]], priority: "0.8",
+  })),
   archive,
   {
     path: "/goleadores",

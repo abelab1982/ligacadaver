@@ -19,11 +19,12 @@ export const Header = () => {
             <span className="block text-sm sm:text-lg md:text-xl font-bold tracking-tight">
               Calculadora <span className="text-primary">Liga 1</span>
             </span>
-            <p className="text-xs text-muted-foreground hidden md:block">Temporada 2026</p>
+            <p className="text-xs text-muted-foreground hidden md:block">{location.pathname.startsWith("/2027") ? "Temporada 2027" : "Temporada 2026"}</p>
           </div>
         </Link>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <Link to="/2027" className="text-xs md:text-sm font-bold py-3 text-primary">2027</Link>
           <Link to="/historico/2026" className="text-xs md:text-sm font-semibold text-primary py-3">Histórico</Link>
           <Link
             aria-label="Goleadores"
@@ -34,11 +35,12 @@ export const Header = () => {
             <span className="hidden sm:inline">Goleadores</span>
           </Link>
           <Link
+            aria-label={isPizarra ? "Calculadora" : "Pizarra"}
             to={isPizarra ? "/" : "/pizarra"}
             className="flex items-center gap-1.5 text-xs md:text-sm font-medium text-muted-foreground hover:text-primary transition-colors"
           >
             <PenTool className="w-4 h-4" />
-            <span>{isPizarra ? "Calculadora" : "Pizarra"}</span>
+            <span className="hidden sm:inline">{isPizarra ? "Calculadora" : "Pizarra"}</span>
           </Link>
         </div>
       </div>

@@ -11,6 +11,7 @@ import Index from "./pages/Index";
 import Archive2026 from "./pages/Archive2026";
 
 // Lazy load non-critical routes (code splitting)
+const Season2027 = lazy(() => import("./pages/Season2027"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const LoginPage = lazy(() => import("./pages/Login"));
 const RegisterPage = lazy(() => import("./pages/Register"));
@@ -48,6 +49,8 @@ const App = () => (
             {/* Main route - eagerly loaded for best FCP */}
             <Route path="/" element={<Index />} />
 
+            <Route path="/2027" element={<Season2027 />} />
+            <Route path="/2027/equipos/:slug" element={<Season2027 />} />
             <Route path="/historico/2026" element={<Archive2026 />} />
             <Route path="/historico/2026/equipos/:slug" element={<TeamPage />} />
             <Route path="/historico/2026/apertura/:round" element={<RoundPage tournament="apertura" />} />
