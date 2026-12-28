@@ -19,7 +19,7 @@ export const Header = () => {
             <span className="block text-sm sm:text-lg md:text-xl font-bold tracking-tight">
               Calculadora <span className="text-primary">Liga 1</span>
             </span>
-            <p className="text-xs text-muted-foreground hidden md:block">{location.pathname.startsWith("/2027") ? "Temporada 2027" : "Temporada 2026"}</p>
+            <p className="text-xs text-muted-foreground hidden md:block">{location.pathname === "/" || location.pathname.startsWith("/2027") ? "Temporada 2027" : "Temporada 2026"}</p>
           </div>
         </Link>
 

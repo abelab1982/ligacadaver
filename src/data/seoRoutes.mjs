@@ -61,9 +61,9 @@ export const zones = [
   { label: "Descenso", detail: "FC Cajamarca y UTC" },
 ];
 export const primaryLinks = [
-  { path: "/2027", label: "Mercado de pases 2027" },
+  { path: "/", label: "Mercado de pases 2027" },
+  { path: "/2027?ver=x", label: "El mercado en X" },
   { path: archive.path, label: "Histórico 2026" },
-  { path: "/", label: "Calculadora Liga 1 2026" },
   { path: "/goleadores", label: "Tabla de goleadores" },
   { path: "/pizarra", label: "Pizarra táctica" },
   { path: "/blog", label: "Blog y predicciones" },
@@ -84,7 +84,7 @@ const market = {
   priority: "0.9", changefreq: "daily",
 };
 export const staticRoutes = [
-  { ...archive, path: "/", title: "Calculadora Liga 1 | Resultados y cierre de 2026", priority: "1.0" },
+  { ...market, path: "/", priority: "1.0" },
   market,
   ...clubs.map((c, i) => ({
     ...market, path: marketPath(c), heading: "Mercado de pases de " + c.name + " para 2027",

@@ -6,6 +6,15 @@ import { teamsById, findRoute, allRoutes } from "../src/data/seoRoutes.mjs";
 import { fixtures2026, seasonTable, sanctions } from "../src/data/archive2026.mjs";
 import { validateSeason, standings } from "../src/lib/standings.mjs";
 
+test("the home page shows 2027 and the completed season has its own archive", () => {
+  const home = findRoute("/");
+  assert.match(home.heading, /Mercado de pases.*2027/);
+  assert.equal(home.title, findRoute("/2027").title);
+  assert.equal(home.sections.length, clubs.length);
+  assert.match(findRoute("/historico/2026").heading, /2026/);
+  assert.ok(findRoute("/historico/2026/apertura/fecha-1"));
+});
+
 const rules = { win: 3, draw: 1, loss: 0, order: ["points","goalDifference","goalsFor"] };
 const sample = {
   published: true, basesUrl: "https://example.org/bases", fixtureUrl: "https://example.org/fixture",

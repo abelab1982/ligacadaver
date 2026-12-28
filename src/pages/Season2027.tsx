@@ -202,7 +202,7 @@ export default function Season2027() {
   const [warning, setWarning] = useState("");
   const club = clubs.find(c => c.slug === slug);
   if (slug && !club) return <Navigate to="/2027" replace />;
-  const route = findRoute(club ? marketPath(club) : "/2027");
+  const route = findRoute(club ? marketPath(club) : "/");
   function toggle() {
     const next = favorite === club.id ? "" : club.id;
     setFavorite(next);

@@ -107,13 +107,13 @@ const webSite = {
 const webApplication = {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  name: "Calculadora Liga 1 2026",
+  name: "Calculadora Liga 1 2027",
   url: SITE_URL,
   applicationCategory: "SportsApplication",
   operatingSystem: "Any",
   inLanguage: "es-PE",
   description:
-    "Histórico de la Liga 1 2026 con resultados, tablas finales y playoffs.",
+    "Mercado de pases de la Liga 1 2027 y archivo de resultados de la temporada 2026.",
   offers: { "@type": "Offer", price: "0", priceCurrency: "PEN" },
   publisher: organization,
 };
@@ -156,7 +156,8 @@ const breadcrumbs = (route) => {
 
 const jsonLdFor = (route) => {
   const graph = [webSite, breadcrumbs(route)];
-  if (route.path === "/") graph.push(webApplication, faqPage);
+  if (route.path === "/" || route.path === "/2027") graph.push(webApplication);
+  if (route.path === "/historico/2026") graph.push(faqPage);
   return graph;
 };
 
@@ -188,11 +189,11 @@ const renderFaq = (route) =>
     : "";
 
 const renderTeamIndex = (route) =>
-  route.path === "/"
+  route.path === "/historico/2026"
     ? `<nav aria-label="Equipos de la Liga 1 2026"><h2>Equipos de la Liga 1 2026</h2><ul>${teams
         .map(
           (team) =>
-            `<li><a href="/equipos/${team.slug}">${escapeHtml(team.name)}</a></li>`
+            `<li><a href="/historico/2026/equipos/${team.slug}">${escapeHtml(team.name)}</a></li>`
         )
         .join("")}</ul></nav>`
     : "";
@@ -223,7 +224,7 @@ const renderRoundIndex = (route) => {
     );
   }
 
-  if (route.path !== "/") return "";
+  if (route.path !== "/historico/2026") return "";
   return Object.keys(tournaments)
     .map(
       (slug) =>
@@ -259,7 +260,7 @@ const renderBody = (route) =>
   ].join("");
 
 const renderHead = (route) => {
-  const url = `${SITE_URL}${route.path}`;
+  const url = `${SITE_URL}${route.path === "/2027" ? "/" : route.path}`;
   const type = route.path.startsWith("/blog/") ? "article" : "website";
   return [
     `<title>${escapeHtml(route.title)}</title>`,
@@ -356,7 +357,7 @@ const main = async () => {
   // renders src/pages/NotFound.tsx, which sets noindex so the soft-200 is not
   // indexed. The e2e suite covers that.
 
-  await writeSitemap(routes.filter(route => !/^\/(equipos|apertura|clausura)\//.test(route.path)));
+  await writeSitemap(routes.filter(route => route.path !== "/2027" && !/^\/(equipos|apertura|clausura)\//.test(route.path)));
 
   console.log(`Pre-rendered ${routes.length} routes into dist/`);
 };
