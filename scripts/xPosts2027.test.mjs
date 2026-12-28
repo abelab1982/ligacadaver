@@ -47,7 +47,7 @@ test("radar covers all six teams with an official account and deduplicated indep
     }
   }
   assert.equal(all.size,sourceCount);
-  assert.equal(sourceCount,18);
+  assert.equal(sourceCount,20);
 });
 
 test("cross-club sources return only posts relevant to the selected club", () => {

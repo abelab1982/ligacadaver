@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { clubs, marketPath } from "@/data/market2027.mjs";
+import MarketRanking from "./MarketRanking";
 import { getTeamLogo } from "@/data/teamLogos";
 import { forMove, selectPosts, radar, radarTeams, sourceCount } from "@/data/xPosts2027.mjs";
 
@@ -180,7 +181,9 @@ function Sources({ selected }: { selected: string }) {
 
 export default function XMarket() {
   const [params, setParams] = useSearchParams();
-  const directory = params.get("vista") === "fuentes";
+  const view = params.get("vista");
+  const directory = view === "fuentes";
+  const scores = view === "ranking";
   const club = clubs.find(c => c.id === params.get("club") && selectPosts(c.id).length)?.id || "";
   const authors = [...new Map(selectPosts(club).map(p => [p.handle, p.author] as const)).entries()];
   const author = authors.find(([id]) => id === params.get("autor"))?.[0] || "";
@@ -188,7 +191,7 @@ export default function XMarket() {
   const top = useRef<HTMLDivElement>(null);
   useEffect(() => {
     top.current?.scrollIntoView({ block: "start" });
-  }, [directory]);
+  }, [view]);
   const filter = (team: string, handle = "") => setParams(radarUrl(team,handle).split("?")[1], {replace:true});
   return <div ref={top} className="mx-auto max-w-2xl scroll-mt-20">
     <Link to="/2027?ver=voceados" className="action mb-4"><ArrowLeft size={16} /> Volver al mercado</Link>
@@ -200,14 +203,18 @@ export default function XMarket() {
         <p className="text-sm text-slate-200">Selección editorial · Noviembre y diciembre de 2026</p>
       </div>
     </section>
-    <nav className="grid grid-cols-2 gap-2 my-4" aria-label="Radar de fichajes">
-      <Link to={radarUrl(club)} className="action justify-center" aria-current={!directory ? "page" : undefined}
-        style={!directory ? {borderColor:"currentColor",color:"hsl(var(--primary))"} : undefined}>Mensajes</Link>
-      <Link to={radarUrl(radarTeams.includes(club) ? club : "", "", true)} className="action justify-center"
-        aria-current={directory ? "page" : undefined}
-        style={directory ? {borderColor:"currentColor",color:"hsl(var(--primary))"} : undefined}>Fuentes por club</Link>
+    <nav className="grid grid-cols-3 gap-1 my-4" aria-label="Radar de fichajes">
+      {[
+        {title:"Mensajes", url:radarUrl(club), current:!directory && !scores},
+        {title:"Fuentes", url:radarUrl(radarTeams.includes(club) ? club : "", "", true), current:directory},
+        {title:"Ranking", url:radarUrl(club) + "&vista=ranking", current:scores},
+      ].map(tab => <Link key={tab.title} to={tab.url} aria-current={tab.current ? "page" : undefined}
+        className={"rounded-xl text-center text-sm font-semibold py-3 border " +
+          (tab.current ? "bg-primary/10 border-primary text-primary" : "bg-card hover:border-primary/50")}>
+        {tab.title}
+      </Link>)}
     </nav>
-    {directory ? <Sources selected={radarTeams.includes(club) ? club : ""} /> : <>
+    {scores ? <MarketRanking club={club} /> : directory ? <Sources selected={radarTeams.includes(club) ? club : ""} /> : <>
     <div className="grid grid-cols-2 gap-2 my-4">
       <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por equipo" value={club} onChange={e => filter(e.target.value)}>
         <option value="">Todos los equipos</option>

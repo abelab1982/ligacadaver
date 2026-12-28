@@ -2,6 +2,9 @@
 // A report is linked only to the relevant club, player and market section.
 // It does not set the status of the move or change the number of transfers.
 const articles = {
+  valenzuelaClub: "https://dev.ovacion.pe/noticias/fbc-melgar/video-fbc-melgar-anuncio-fichaje-oswaldo-valenzuela-temporada-2027",
+  alecClub: "https://www.eldiez.com.pe/sporting-cristal-2/sporting-cristal-confirmo-el-fichaje-de-alec-deneumostier-quien-es-y-en-que-posicion-juega-liga-1-fbc-melgar-noticia/",
+  prattoReports: "https://bolavip.com/pe/liga-1/jugo-en-boca-juniors-y-river-plate-ahora-sera-el-9-en-el-centenario-de-sport-boys",
   cartagena: "https://clubalianzalima.com.pe/noticias/wilder-cartagena-regresa-a-alianza-lima/",
   munoz: "https://www.futbolperuano.com/liga-1/noticias/sport-boys-suma-un-nuevo-refuerzo-de-nacionalidad-argentina-para-el-2027-618208",
   aranda: "https://www.futbolperuano.com/liga-1/noticias/sport-boys-esta-cerca-de-concretar-su-primer-refuerzo-para-su-centenario-en-el-2027-612600",
@@ -28,6 +31,8 @@ const articles = {
   santos: "https://bolavip.com/pe/liga-1/los-2-campeones-con-alianza-lima-que-irian-a-la-san-martin-para-la-temporada-2027",
 };
 const accounts = {
+  CLMerlo: "César Luis Merlo",
+  RodrigoRoblesB3: "Rodrigo Robles Brito",
   Gustavo_p4: "Gustavo Peralta",
   theatharis: "José Varela",
   MacedoJeronimo: "Ernesto Macedo",
@@ -65,6 +70,14 @@ const vidales = { uni: "altas", mel: "bajas" };
 const sanMartin = { ali: "voceados", usm: "voceados" };
 
 export const posts = [
+  post("2133717585548263791", "ClubSCristal", "2026-12-17T19:14", "Alec Deneumostier",
+    "Cristal da la bienvenida al defensor para la temporada 2027.", { cri: "altas", mel: "bajas" }, "alecClub", true),
+  post("2127840296256115187", "MelgarOficial", "2026-12-01T14:00", "Oswaldo Valenzuela",
+    "Melgar confirma la incorporación del volante procedente de Cusco FC.", { mel: "altas", cus: "bajas" }, "valenzuelaClub", true),
+  post("2131105472149385545", "CLMerlo", "2026-12-10T14:15", "Lucas Pratto",
+    "Merlo anticipa que el delantero jugará en Sport Boys al salir de Coquimbo Unido.", { sba: "altas" }, "prattoReports"),
+  post("2131111224284770348", "RodrigoRoblesB3", "2026-12-10T14:38", "Lucas Pratto",
+    "Robles describe la negociación como avanzada y deja abierta la decisión final.", { sba: "altas" }, "prattoReports"),
   post("2135916716005916850", "ClubALoficial", "2026-12-23T20:53", "Wilder Cartagena",
     "Alianza Lima anuncia el regreso del mediocampista a Matute.", { ali: "altas" }, "cartagena", true),
   post("2136540818500411647", "MacedoJeronimo", "2026-12-25T14:13", "Ariel Muñoz",
@@ -157,6 +170,8 @@ export const radar = {
     clubChannel("Club_Cienciano"),
   ],
   sba: [
+    reporter("CLMerlo", "Anticipó la llegada de Lucas Pratto desde Coquimbo Unido.", "prattoReports"),
+    reporter("RodrigoRoblesB3", "Siguió las negociaciones con Pratto para el centenario de Boys.", "prattoReports"),
     reporter("MacedoJeronimo", "Detalló el posible vínculo de Ariel Muñoz para el centenario.", "munoz"),
     reporter("DiegoSotomayor7", "Informó sobre el regreso de Sebastián Aranda desde Letonia.", "aranda"),
     source("PortalRosado", "Comunidad", "Actualidad institucional y seguimiento de la licencia del club chalaco."),
