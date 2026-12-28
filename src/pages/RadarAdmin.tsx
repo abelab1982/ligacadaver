@@ -3,18 +3,18 @@ import { Link } from "react-router-dom";
 import { useAuth } from "@/contexts/AuthContext";
 import { Seo } from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
-import { radarTeams } from "@/data/xPosts2027.mjs";
+import { MarketTrial, Assessment, type Analysis, type Trial } from "@/components/MarketTrial";
 import { clubs } from "@/data/market2027.mjs";
 
-type Review = {id:string; posted_at:string; state:"pending" | "accepted"; club:string; player:string};
+type Review = {analysis?:Analysis; id:string; posted_at:string; state:"pending" | "accepted"; club:string; player:string};
 type Pilot = {
-  enabled:boolean; configured:boolean; spent:number; reserved:number; reads:number;
+  automation?:Trial; pool?:Review[]; enabled:boolean; configured:boolean; spent:number; reserved:number; reads:number;
   last_ok:string | null; problem:string | null; pending:number; items:Review[];
 };
 const stamp = (value:string) => new Date(value).toLocaleString("es-PE", {timeZone:"America/Lima"});
 const amount = (reads:number) => "US$ " + (reads * .005).toFixed(3);
 const button = "rounded-lg border px-3 py-2 text-sm font-semibold hover:border-primary disabled:opacity-50";
-const options = clubs.filter(c => radarTeams.includes(c.id));
+const options = clubs;
 const problems: Record<string,string> = {
   missing_token: "Falta configurar X_BEARER_TOKEN en los secretos de la función.",
   x_401: "X no aceptó la credencial. Comprueba la clave antes de reanudar.",
@@ -26,13 +26,14 @@ const problems: Record<string,string> = {
 
 function ReviewRow({item, busy, save}: {item:Review; busy:boolean;
   save:(action:string,id:string,team?:string,label?:string)=>void}) {
-  const [team,setTeam] = useState("");
-  const [player,setPlayer] = useState("");
+  const [team,setTeam] = useState(item.analysis?.club || "");
+  const [player,setPlayer] = useState(item.analysis?.player || "");
   return <li className="py-4 border-t">
     <div className="flex flex-wrap justify-between gap-2 items-center">
       <span className="text-sm text-muted-foreground">{stamp(item.posted_at)} · Lima</span>
       <a href={"https://x.com/i/status/" + item.id} className="text-primary text-sm underline py-2" target="_blank" rel="noopener noreferrer">Ver original en X ↗</a>
     </div>
+    <Assessment item={item} />
     {item.state === "pending" ? <div className="flex gap-2 flex-wrap">
       <select aria-label="Equipo" value={team} onChange={e => setTeam(e.target.value)} className="bg-muted rounded-lg p-2 max-w-full">
         <option value="">Seleccionar equipo</option>
@@ -74,7 +75,7 @@ export default function RadarAdmin() {
       {loading ? <p>Cargando…</p> : !user ? <Link className="text-primary" to="/login">Iniciar sesión</Link> :
         !isAdmin ? <p>Se requiere el rol de administrador.</p> : <>
         <div className="flex items-center justify-between my-4">
-          <p className="text-sm">26 cuentas · Cada 12 horas · 8 a. m. y 8 p. m. (Lima)</p>
+          <p className="text-sm">38 cuentas en seguimiento · Cada 12 horas · 8 a. m. y 8 p. m. (Lima)</p>
           <button className={button} disabled={busy} onClick={() => run("status")}>Actualizar</button>
         </div>
         {error && <p role="alert">No se pudo completar la operación. Actualiza para verificar el estado.</p>}
@@ -85,8 +86,8 @@ export default function RadarAdmin() {
               <span>{amount(pilot.spent)} de US$ 20</span>
             </div>
             <progress className="w-full my-3 accent-primary" max={4000} value={pilot.spent} />
-            <p className="text-sm">{pilot.reads} lecturas · {pilot.spent - pilot.reads} reservadas o sin confirmar · {4000-pilot.spent} disponibles</p>
-            <p className="text-sm mt-2 text-muted-foreground">Estimación a US$ 0.005 por publicación. El piloto no se recarga. Revisa el gasto real en X.</p>
+            <p className="text-sm">{pilot.reads} lecturas de publicaciones · {pilot.automation?.user_reads ?? 0} consultas de autor · {amount(4000-pilot.spent)} disponibles</p>
+            <p className="text-sm mt-2 text-muted-foreground">Estimación de US$ 0.005 por publicación y US$ 0.01 por autor. Incluye reservas sin confirmar. El piloto no se recarga. Revisa el gasto real en X.</p>
             <p className="text-sm my-3">Última captura correcta · {pilot.last_ok ? stamp(pilot.last_ok) : "Sin capturas"}</p>
             {pilot.problem && <p role="alert" className="my-2 text-primary">{problems[pilot.problem] || "Captura interrumpida. Revisa el saldo y el registro de la función."} ({pilot.problem})</p>}
             {pilot.enabled ? <button className={button} disabled={busy} onClick={()=>run("pause")}>Pausar captura</button> :
@@ -99,8 +100,9 @@ export default function RadarAdmin() {
                 <button className={button + " ml-2"} onClick={()=>setConfirm(false)}>Cancelar</button>
               </div> : <button className={button} disabled={busy || !pilot.configured || !!pilot.reserved} onClick={()=>setConfirm(true)}>Iniciar piloto</button>}
           </section>
+          {pilot.automation && <MarketTrial trial={pilot.automation} pool={pilot.pool??[]} items={pilot.items} />}
           <h2 className="text-xl font-bold mt-6">Revisión editorial · {pilot.pending} pendientes</h2>
-          <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes, primero los pendientes. Guardar una referencia la deja en la lista privada para edición. La publicación y el ranking requieren revisión aparte.</p>
+          <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes recientes, primero los pendientes. Guardar una referencia la deja en la lista privada para edición. La publicación y el ranking requieren revisión aparte.</p>
           {!pilot.items.length && <p>La bandeja está vacía.</p>}
           <ul>{pilot.items.map(item => <ReviewRow key={item.id} item={item} busy={busy} save={run} />)}</ul>
         </>}

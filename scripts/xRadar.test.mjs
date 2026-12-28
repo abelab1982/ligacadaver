@@ -7,9 +7,10 @@ const lease = {reserved:60, now:"2026-12-28T06:15:00.000Z",cursors:{}};
 const item = {id:"2136540818500411647",created_at:"2026-12-28T06:07:00Z",text:"should not be saved"};
 const response = (data=[],token) => Response.json({data,meta:{result_count:data.length,next_token:token}});
 
-test("the three queries cover exactly 26 distinct editorial accounts with no user expansions", () => {
-  assert.equal(accounts.length,26);
-  assert.deepEqual(new Set(accounts),new Set(Object.values(radar).flat().map(s=>s.handle)));
+test("the four queries cover 38 distinct monitored accounts with no user expansions", () => {
+  assert.equal(accounts.length,38);
+  assert.equal(new Set(accounts).size,38);
+  assert.ok(Object.values(radar).flat().every(s=>accounts.includes(s.handle)));
   for (const job of plan(lease)) {
     assert.equal(job.url.origin,"https://api.x.com");
     assert.equal(job.url.pathname,"/2/tweets/search/recent");
@@ -38,7 +39,7 @@ test("only IDs and timestamps persist, and pages retain their original time wind
     assert.ok(!url.href.includes("mock"));
     return calls++===0 ? response([item],"page2") : response();
   });
-  assert.equal(calls,3);
+  assert.equal(calls,4);
   assert.equal(r.reads,1);
   assert.deepEqual(r.candidates,[{id:item.id,posted_at:item.created_at}]);
   const jobs=plan({...lease,now:"2026-12-28T06:30:00Z",cursors:r.cursors});

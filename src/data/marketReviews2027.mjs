@@ -4,7 +4,7 @@ import { evaluateMoves } from "../lib/marketRanking.mjs";
 // Decisions are independent from the market tabs. For instance a completed
 // departure from Melgar is not proof of an arrival at Universitario.
 export const reviewedThrough = "28 dic 2026";
-const reviews = [
+export const reviews = [
   {player: "Jhonny Vidales", destination: "uni", reports: ["2129247605733654586"], announcement: "2137349080842211502"},
   {player: "Alec Deneumostier", destination: "cri", reports: ["2129064483276337582"], announcement: "2133717585548263791"},
   {player: "Oswaldo Valenzuela", destination: "mel", reports: ["2125028294961795470"], announcement: "2127840296256115187"},
@@ -24,6 +24,6 @@ export const contextOnly = {
   "2131111224284770348": "Negociación abierta",
 };
 
-const reporters = new Set(Object.values(radar).flat()
+export const reporters = new Set(Object.values(radar).flat()
   .filter(source => source.type === "Periodista").map(source => source.handle));
 export const cases = evaluateMoves(posts, reviews, reporters);
