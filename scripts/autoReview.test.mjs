@@ -97,3 +97,37 @@ test("a missing AI key or an empty monthly allowance disables external requests"
     assert.equal(result.candidates[0].analysis.reason,"sin_identidad");
   }
 });
+
+test("OpenRouter uses the dedicated credential, structured output and a private, price-limited route",async()=>{
+  let sent;
+  const raw="Juan Salazar negocia con Alianza Lima";
+  const hint={player:"Juan Salazar",club:"ali",action:"negotiation"};
+  const run=async status=>collect({...lease,authors:{"24":"ClubALoficial"},aiSlots:1},"x-mock",async(url,options)=>{
+    if(url instanceof URL && url.hostname==="api.x.com"){
+      return Response.json({data:[{id:"123",author_id:"24",created_at:lease.now,text:raw}]});
+    }
+    sent={url,options,body:JSON.parse(options.body)};
+    if(status!==200)return new Response("private response",{status});
+    return Response.json({status:"completed",output:[{type:"message",content:[{type:"output_text",text:JSON.stringify(hint)}]}]});
+  },"router-mock");
+  const result=await run(200);
+  assert.equal(sent.url,"https://openrouter.ai/api/v1/responses");
+  assert.equal(sent.options.headers.Authorization,"Bearer router-mock");
+  assert.equal(sent.options.redirect,"error");
+  assert.equal(sent.body.model,"openai/gpt-5.4-nano");
+  assert.equal(sent.body.provider.zdr,true);
+  assert.equal(sent.body.provider.max_price.completion,1.25);
+  assert.equal(sent.body.store,false);
+  assert.equal(sent.body.text.format.strict,true);
+  assert.equal(result.calls,1);
+  assert.equal(result.candidates[0].analysis.kind,"hold");
+  assert.deepEqual(result.candidates[0].analysis.hint,hint);
+  assert.ok(!JSON.stringify(result).includes(raw));
+  for(const [status,code] of [[401,"or_auth"],[402,"or_balance"],[503,"or_unavailable"]]){
+    const failure=await run(status);
+    assert.deepEqual(failure.warn,[code]);
+    assert.equal(failure.candidates[0].analysis.kind,"hold");
+    assert.ok(!failure.candidates[0].analysis.hint);
+    assert.doesNotMatch(JSON.stringify(failure),/mock|private response/);
+  }
+});

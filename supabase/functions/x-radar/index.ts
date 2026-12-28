@@ -29,7 +29,7 @@ Deno.serve(async req => {
   }
   if (!lease) return new Response(null, {status: 403});
   try {
-    const aiKey = Deno.env.get("RADAR_X_AI_APPROVED") === "yes" && Deno.env.get("RADAR_OPENAI_API_KEY");
+    const aiKey = Deno.env.get("RADAR_X_AI_APPROVED")?.trim() === "yes" && Deno.env.get("RADAR_OPENROUTER_API_KEY")?.trim();
     const result = await collect(lease, token, fetch, aiKey || "");
     Object.assign(result,{aiReady:Boolean(aiKey)});
     if (!await rpc("x_radar_finish", { ticket, result, failure: null })) throw new Error("storage_error");

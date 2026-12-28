@@ -46,8 +46,11 @@ export function MarketTrial({trial,pool,items}:{trial:Trial;pool:Entry[];items:E
         <div className="bg-muted rounded-lg p-2" key={label}><strong className="block text-xl">{n}</strong><span className="text-xs">{label}</span></div>)}
     </div>
     <p>{trial.runs} tandas · {repeats.size} coincidencias con el archivo en la vista · {resolved} pronósticos resueltos adicionales</p>
-    <p className="text-muted-foreground">{trial.ai_ready?"IA auxiliar habilitada · "+trial.slots+" de 600 consultas reservadas este mes":"Reglas locales activas · IA externa desactivada"}</p>
-    {trial.warnings.length>0 && <p role="alert">Cobertura parcial. Revisa las fuentes y la identificación de autores.</p>}
+    <p className="text-muted-foreground">{trial.ai_ready?"OpenRouter configurado · "+trial.slots+" de 600 consultas reservadas este mes":"Reglas locales activas · OpenRouter desactivado en la última tanda"}</p>
+    {trial.warnings.some(w=>!w.startsWith("or_")) && <p role="alert">Cobertura parcial. Revisa las fuentes y la identificación de autores.</p>}
+    {trial.warnings.includes("or_auth") && <p role="alert">OpenRouter rechazó la clave. Revisa el secreto en Supabase.</p>}
+    {trial.warnings.includes("or_balance") && <p role="alert">Revisa el saldo y el límite de la clave en OpenRouter.</p>}
+    {trial.warnings.some(w=>w==="or_unavailable"||w==="or_incomplete") && <p role="alert">OpenRouter no completó alguna consulta. Se mantuvo el análisis local.</p>}
     {simulation.changes.map(m=><p className="border-t pt-2" key={m.url}><a className="underline" href={m.url} target="_blank" rel="noopener noreferrer">{m.player}</a> · {m.club} · {m.status} · {m.signals} señales</p>)}
     {simulation.conflicts.map(m=><p key={m.club+m.player}>{m.club} · {m.player} · {m.reason}</p>)}
     <details><summary className="cursor-pointer">Simular ranking</summary>

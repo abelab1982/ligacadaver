@@ -116,7 +116,9 @@ export async function collect(lease, token, request = fetch, aiKey = "") {
     if(aiKey && a.kind==="hold" && a.handle && ["sin_identidad","sin_afirmacion","anuncio_incompleto"].includes(a.reason)
       && post.text && calls<lease.aiSlots){
       calls++;
-      suggestions.push(advise(post.text,aiKey,request).then(v=>{if(v)a.hint=v;}));
+      suggestions.push(advise(post.text,aiKey,request,code=>{
+        if(!warn.includes(code))warn.push(code);
+      }).then(v=>{if(v)a.hint=v;}));
     }
   }
   await Promise.all(suggestions);
