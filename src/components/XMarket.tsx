@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowUpRight, ChevronDown } from "lucide-react";
 import { clubs, marketPath } from "@/data/market2027.mjs";
-import { posts, forMove, selectPosts } from "@/data/xPosts2027.mjs";
+import { getTeamLogo } from "@/data/teamLogos";
+import { forMove, selectPosts, radar, radarTeams, sourceCount } from "@/data/xPosts2027.mjs";
 
-type Post = typeof posts[number];
+type Post = ReturnType<typeof selectPosts>[number];
 type Widgets = {
   createTweet(id: string, target: HTMLElement, options: Record<string, string | boolean>): Promise<HTMLElement | undefined>;
 };
@@ -121,27 +122,98 @@ export function MovePosts({ club, player, category }: {club: string; player: str
   </details>;
 }
 
-const authors = [...new Map(posts.map(p => [p.handle, p.author] as const)).entries()];
+function radarUrl(club = "", handle = "", directory = false) {
+  const params = new URLSearchParams({ ver: "x" });
+  if (directory) params.set("vista", "fuentes");
+  if (club) params.set("club", club);
+  if (handle) params.set("autor", handle);
+  return "/2027?" + params;
+}
+
+const teams = radarTeams.map(id => clubs.find(c => c.id === id)!);
+
+function Sources({ selected }: { selected: string }) {
+  return <>
+    <nav aria-label="Fuentes por equipo" className="grid grid-cols-3 sm:grid-cols-6 gap-2 my-4">
+      {teams.map(c => <Link key={c.id} to={radarUrl(selected === c.id ? "" : c.id, "", true)}
+        aria-current={selected === c.id ? "page" : undefined}
+        className={"flex flex-col gap-1.5 items-center justify-start rounded-xl border px-1 py-3 text-xs font-semibold text-center " +
+          (selected === c.id ? "border-primary text-primary bg-primary/10" : "bg-card hover:border-primary/60")}>
+        <img src={getTeamLogo(c.id) || undefined} alt="" className="object-contain w-9 h-9" />
+        {c.name}
+      </Link>)}
+    </nav>
+    <div className="mb-4 text-sm text-muted-foreground">
+      <p>{sourceCount} fuentes sugeridas y {teams.length} canales oficiales. Las cuentas de comunidad aportan pistas que requieren contraste.</p>
+      {selected && <Link className="inline-block py-2 text-primary" to={radarUrl("", "", true)}>Mostrar los seis equipos</Link>}
+    </div>
+    <div className="grid gap-4">
+      {teams.filter(c => !selected || c.id === selected).map(c =>
+        <section key={c.id} className="panel overflow-hidden">
+          <div className="flex items-center justify-between flex-wrap gap-2 p-4 bg-muted/50">
+            <h2 className="text-lg font-bold">{c.name}</h2>
+            <Link className="text-sm font-semibold text-primary py-1" to={radarUrl(c.id)}>Ver mensajes →</Link>
+          </div>
+          {radar[c.id].map(source => {
+            const count = selectPosts(c.id, source.handle).length;
+            return <div key={source.handle} className="border-t px-4 py-3">
+              <div className="flex items-center justify-between flex-wrap gap-1">
+                <h3 className="font-semibold">{source.name}</h3>
+                <span className={"move-status " + (source.type === "Club" ? "announced" : "")}>{source.type}</span>
+              </div>
+              <a className="inline-flex items-center text-primary text-sm gap-1 py-1.5" target="_blank" rel="noopener noreferrer"
+                href={source.profile}>@{source.handle}<ArrowUpRight size={14} /></a>
+              <p className="text-sm leading-relaxed text-muted-foreground">{source.reason}</p>
+              {source.review && <p className="text-xs text-primary mt-1">Pendiente de verificar reportes recientes en X</p>}
+              {(count > 0 || source.evidence) && <div className="flex flex-wrap gap-x-5 mt-1 text-sm">
+                {count > 0 && <Link to={radarUrl(c.id, source.handle)} className="py-2 font-semibold">
+                  {count === 1 ? "Ver 1 mensaje" : "Ver " + count + " mensajes"}</Link>}
+                {source.evidence && <a className="py-2 underline underline-offset-4" rel="noopener noreferrer" target="_blank"
+                  href={source.evidence}>Ver referencia</a>}
+              </div>}
+            </div>;
+          })}
+        </section>)}
+    </div>
+  </>;
+}
+
 export default function XMarket() {
-  const [club, setClub] = useState("");
-  const [author, setAuthor] = useState("");
-  const results = selectPosts(club,author);
-  return <div className="mx-auto max-w-2xl">
+  const [params, setParams] = useSearchParams();
+  const directory = params.get("vista") === "fuentes";
+  const club = clubs.find(c => c.id === params.get("club") && selectPosts(c.id).length)?.id || "";
+  const authors = [...new Map(selectPosts(club).map(p => [p.handle, p.author] as const)).entries()];
+  const author = authors.find(([id]) => id === params.get("autor"))?.[0] || "";
+  const results = selectPosts(club, author);
+  const top = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    top.current?.scrollIntoView({ block: "start" });
+  }, [directory]);
+  const filter = (team: string, handle = "") => setParams(radarUrl(team,handle).split("?")[1], {replace:true});
+  return <div ref={top} className="mx-auto max-w-2xl scroll-mt-20">
     <Link to="/2027?ver=voceados" className="action mb-4"><ArrowLeft size={16} /> Volver al mercado</Link>
     <section className="market-hero">
       <div className="pitch" aria-hidden><div /></div>
       <div className="relative">
         <p className="kicker">Liga 1 Perú · 2027</p>
         <h1 className="text-3xl font-extrabold tracking-tight my-2">El mercado en X</h1>
-        <p className="text-sm text-slate-200">Selección de publicaciones públicas · Diciembre de 2026</p>
+        <p className="text-sm text-slate-200">Selección editorial · Noviembre y diciembre de 2026</p>
       </div>
     </section>
+    <nav className="grid grid-cols-2 gap-2 my-4" aria-label="Radar de fichajes">
+      <Link to={radarUrl(club)} className="action justify-center" aria-current={!directory ? "page" : undefined}
+        style={!directory ? {borderColor:"currentColor",color:"hsl(var(--primary))"} : undefined}>Mensajes</Link>
+      <Link to={radarUrl(radarTeams.includes(club) ? club : "", "", true)} className="action justify-center"
+        aria-current={directory ? "page" : undefined}
+        style={directory ? {borderColor:"currentColor",color:"hsl(var(--primary))"} : undefined}>Fuentes por club</Link>
+    </nav>
+    {directory ? <Sources selected={radarTeams.includes(club) ? club : ""} /> : <>
     <div className="grid grid-cols-2 gap-2 my-4">
-      <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por equipo" value={club} onChange={e => setClub(e.target.value)}>
+      <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por equipo" value={club} onChange={e => filter(e.target.value)}>
         <option value="">Todos los equipos</option>
         {clubs.filter(c => selectPosts(c.id).length).map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
       </select>
-      <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por cuenta" value={author} onChange={e => setAuthor(e.target.value)}>
+      <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por cuenta" value={author} onChange={e => filter(club, e.target.value)}>
         <option value="">Todas las cuentas</option>
         {authors.map(([id, name]) => <option key={id} value={id}>{name}</option>)}
       </select>
@@ -149,11 +221,12 @@ export default function XMarket() {
     <p className="text-sm text-muted-foreground">Cada resumen refleja lo publicado en esa fecha. Solo los clubes confirman sus fichajes. Al elegir «Ver mensaje aquí» se carga contenido de X.</p>
     <div className="flex items-center gap-4 my-3 text-sm">
       <span role="status">{results.length === 1 ? "1 publicación" : results.length + " publicaciones"}</span>
-      {(club || author) && <button className="text-primary py-2" onClick={() => {setClub(""); setAuthor("");}}>Limpiar filtros</button>}
+      {(club || author) && <button className="text-primary py-2" onClick={() => filter("")}>Limpiar filtros</button>}
     </div>
     <div className="grid gap-3">
       {results.map(post => <Report key={post.id} post={post} />)}
       {!results.length && <p>No hay publicaciones seleccionadas para esa combinación.</p>}
     </div>
+    </>}
   </div>;
 }

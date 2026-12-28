@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { clubs } from "../src/data/market2027.mjs";
-import { posts, forMove, selectPosts } from "../src/data/xPosts2027.mjs";
+import { posts, forMove, selectPosts, radar, radarTeams, sourceCount } from "../src/data/xPosts2027.mjs";
 
 test("every X post has a unique public link, a supporting article and a relevant club record", () => {
   assert.equal(new Set(posts.map(p => p.id)).size, posts.length);
@@ -26,4 +26,35 @@ test("author, team, and player filters respect the destination of each rumor", (
   assert.equal(forMove("ali", "voceados", "André Carrillo")[0].official, false);
   assert.equal(selectPosts("uni")[0].handle, "Universitario");
   assert.deepEqual(forMove("uni", "altas", "Jhonny Vidales").map(p => p.official), [true, false, true]);
+});
+
+test("radar covers all six teams with an official account and deduplicated independent sources", () => {
+  assert.deepEqual(radarTeams, ["uni", "ali", "mel", "cri", "cie", "sba"]);
+  const all = new Set();
+  for (const id of radarTeams) {
+    const list = radar[id];
+    const teamPosts = selectPosts(id);
+    assert.ok(teamPosts.length > 0);
+    assert.equal(list.filter(source => source.type === "Club").length, 1);
+    assert.equal(new Set(list.map(s => s.handle.toLowerCase())).size, list.length);
+    for (const source of list) {
+      assert.ok(source.name && source.reason);
+      assert.match(source.profile, /^https:\/\/x\.com\/\w+$/);
+      if (source.evidence) assert.equal(new URL(source.evidence).protocol, "https:");
+      if (source.type === "Club") {
+        assert.ok(teamPosts.some(p => p.official && p.handle === source.handle));
+      } else all.add(source.handle.toLowerCase());
+    }
+  }
+  assert.equal(all.size,sourceCount);
+  assert.equal(sourceCount,18);
+});
+
+test("cross-club sources return only posts relevant to the selected club", () => {
+  assert.deepEqual(selectPosts("sba", "MacedoJeronimo").map(p => p.player), ["Ariel Muñoz"]);
+  assert.deepEqual(selectPosts("mel", "MacedoJeronimo").map(p => p.player), ["Oswaldo Valenzuela"]);
+  assert.deepEqual(selectPosts("cie", "MacedoJeronimo"), []);
+  assert.ok(selectPosts("cri", "Denilson_Jarde").some(p => p.player === "Alec Deneumostier"));
+  assert.equal(selectPosts("cie", "Club_Cienciano").length, 2);
+  assert.ok(selectPosts().every((p,i,list) => !i || p.date <= list[i-1].date));
 });

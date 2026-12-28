@@ -2,6 +2,24 @@
 // A report is linked only to the relevant club, player and market section.
 // It does not set the status of the move or change the number of transfers.
 const articles = {
+  cartagena: "https://clubalianzalima.com.pe/noticias/wilder-cartagena-regresa-a-alianza-lima/",
+  munoz: "https://www.futbolperuano.com/liga-1/noticias/sport-boys-suma-un-nuevo-refuerzo-de-nacionalidad-argentina-para-el-2027-618208",
+  aranda: "https://www.futbolperuano.com/liga-1/noticias/sport-boys-esta-cerca-de-concretar-su-primer-refuerzo-para-su-centenario-en-el-2027-612600",
+  deneumostier: "https://bolavip.com/pe/sporting-cristal/alec-deneumostier-jugara-en-sporting-cristal-y-los-hinchas-reaccionaron-puede-salir-bien",
+  arias: "https://www.exitosanoticias.pe/deportes/sporting-cristal-sigue-rearmando-2027-anuncia-llegada-uruguayo-santiago-arias-n189876/amp",
+  valenzuela: "https://www.eldiez.com.pe/liga-1/miguel-rondelli-lo-pidio-fbc-melgar-rompe-el-mercado-fichando-a-oswaldo-valenzuela-ex-alianza-lima-para-el-2027-noticia/",
+  caceda: "https://elcomercio.pe/deporte-total/futbol-peruano/carlos-caceda-fue-anunciado-como-nuevo-arquero-de-cienciano-para-la-temporada-2027-ultimas-noticia/",
+  zanelatto: "https://rpp.pe/futbol/descentralizado/cienciano-anuncio-el-fichaje-de-franco-zanelatto-para-la-temporada-2027-noticia-1722476?itlk=ikmasleido",
+  magallanes: "https://rpp.pe/futbol/descentralizado/piero-magallanes-fue-presentado-como-nuevo-jugador-de-fbc-melgar-fichajes-noticia-1721430",
+  pratto: "https://www.eldiez.com.pe/liga-1/lucas-pratto-fue-presentando-en-sport-boys-y-dejo-un-firme-mensaje-ya-llego-noticia/",
+  uribe: "https://rpp.pe/futbol/descentralizado/sporting-cristal-alec-deneumostier-y-francisco-arancibia-seran-nuevos-fichajes-2027-aseguro-julio-cesar-uribe-noticia-1723274",
+  fedorco: "https://larepublica.pe/deportes/2026/12/26/pablo-guede-busca-el-fichaje-de-un-viejo-conocido-alianza-lima-negocia-la-incorporacion-de-juan-manuel-fedorco-793364",
+  olivares: "https://bolavip.com/pe/universitario/universitario-cerro-un-fichaje-antes-de-navidad-pero-jugara-en-otro-club-de-liga-1-en-2027",
+  canchita: "https://bolavip.com/pe/sporting-cristal/el-unico-detalle-que-falta-para-la-renovacion-de-christofer-gonzales-en-sporting-cristal",
+  chaka: "https://ovacion.pe/noticias/cienciano/se-paso-pal-cusco-chaka-arias-tendria-todo-acordado-jugar-cienciano-2027",
+  manzaneda: "https://www.eldiez.com.pe/liga-1/cienciano-fichara-a-exjugador-de-alianza-lima-jose-manzaneda-para-el-torneo-clausura-negociaciones-avanzadas-noticia/",
+  cueva: "https://andina.pe/agencia/noticia-rumbo-al-cusco-christian-cueva-tendria-acuerdo-verbal-cienciano-994343.aspx",
+  hinojoza: "https://www.futbolperuano.com/liga-1/noticias/liga-1-cienciano-se-refuerza-con-un-volante-colombiano-617839",
   vidales: "https://www.eldiez.com.pe/liga-1/jhonny-vidales-no-seguira-en-fbc-melgar-y-sera-flamante-fichaje-de-universitario-de-deportes-liga-1-noticia/",
   llegada: "https://cdn.rpp.pe/futbol/descentralizado/universitario-de-deportes-anuncio-la-contratacion-de-jhonny-vidales-liga-1-fichajes-noticia-1724619?itlk=ikmasleido",
   carrillo: "https://www.eldiez.com.pe/alianza-lima/alianza-lima-andre-carrillo-regresara-al-cuadro-blanquiazul-para-luchar-por-el-bicampeonato-todo-acordado-liga-1-noticia/",
@@ -10,6 +28,23 @@ const articles = {
   santos: "https://bolavip.com/pe/liga-1/los-2-campeones-con-alianza-lima-que-irian-a-la-san-martin-para-la-temporada-2027",
 };
 const accounts = {
+  Gustavo_p4: "Gustavo Peralta",
+  theatharis: "José Varela",
+  MacedoJeronimo: "Ernesto Macedo",
+  DiegoSotomayor7: "Diego Sotomayor",
+  HEstremadoyro: "Rudy Estremadoyro",
+  calobeto11: "Carlos Alpaca",
+  Denilson_Jarde: "Denilson Barrenechea",
+  JeanMartinD: "Jean Martín Dueñas",
+  RPPDeportes: "RPP Deportes",
+  Gusadro: "Gustavo Adrianzén",
+  Ciencianista: "Ciencianista",
+  AndresCaba04: "Andrés Caballero",
+  PortalRosado: "Portal Rosado",
+  ClubALoficial: "Alianza Lima",
+  ClubSCristal: "Sporting Cristal",
+  Club_Cienciano: "Cienciano",
+  sportboys: "Sport Boys",
   kevin23pacheco: "Kevin Pacheco",
   CHELONETA10: "Marcello Merizalde",
   gersoncuba2603: "Gerson Cuba",
@@ -30,6 +65,28 @@ const vidales = { uni: "altas", mel: "bajas" };
 const sanMartin = { ali: "voceados", usm: "voceados" };
 
 export const posts = [
+  post("2135916716005916850", "ClubALoficial", "2026-12-23T20:53", "Wilder Cartagena",
+    "Alianza Lima anuncia el regreso del mediocampista a Matute.", { ali: "altas" }, "cartagena", true),
+  post("2136540818500411647", "MacedoJeronimo", "2026-12-25T14:13", "Ariel Muñoz",
+    "Macedo reporta que el volante llega desde Alianza Atlético para el centenario de Boys.", { sba: "altas", aas: "bajas" }, "munoz"),
+  post("2121338346743926813", "DiegoSotomayor7", "2026-11-13T15:24", "Sebastián Aranda",
+    "Sotomayor anticipa un posible regreso al Callao tras el préstamo en Letonia.", { sba: "voceados" }, "aranda"),
+  post("2129064483276337582", "Denilson_Jarde", "2026-12-04T23:05", "Alec Deneumostier",
+    "Barrenechea adelanta el pase del defensor a Sporting Cristal.", { cri: "altas", mel: "bajas" }, "deneumostier"),
+  post("2130103852217319782", "ClubSCristal", "2026-12-07T19:55", "Santiago Arias",
+    "Sporting Cristal anuncia la incorporación del uruguayo hasta diciembre de 2027.", { cri: "altas", cie: "bajas" }, "arias", true),
+  post("2125028294961795470", "MacedoJeronimo", "2026-11-23T19:46", "Oswaldo Valenzuela",
+    "Macedo adelanta la llegada del volante de Cusco FC a Melgar por dos temporadas.", { mel: "altas", cus: "bajas" }, "valenzuela"),
+  post("2128591526548627798", "Club_Cienciano", "2026-12-03T15:45", "Carlos Cáceda",
+    "Cienciano anuncia a su nuevo arquero para 2027.", { cie: "altas", mel: "bajas" }, "caceda", true),
+  post("2131787024491590055", "Club_Cienciano", "2026-12-12T11:23", "Franco Zanelatto",
+    "Cienciano presenta al extremo como refuerzo para la próxima temporada.", { cie: "altas", mel: "bajas" }, "zanelatto", true),
+  post("2129253270954623015", "MelgarOficial", "2026-12-05T11:35", "Piero Magallanes",
+    "Melgar presenta al extremo que jugó en Sport Huancayo.", { mel: "altas", shu: "bajas" }, "magallanes", true),
+  post("2136619752743150017", "sportboys", "2026-12-25T19:27", "Lucas Pratto",
+    "Sport Boys confirma al delantero para el año de su centenario.", { sba: "altas" }, "pratto", true),
+  post("2133667953153577186", "RPPDeportes", "2026-12-17T15:57", "Alec Deneumostier",
+    "RPP recoge las declaraciones de Julio César Uribe sobre el acuerdo de Cristal con el defensor.", { cri: "altas", mel: "bajas" }, "uribe"),
   post("2137349080842211502", "Universitario", "2026-12-27T19:45", "Jhonny Vidales",
     "Universitario presenta a Vidales como refuerzo para 2027.", vidales, "llegada", true),
   post("2136837118005498087", "CHELONETA10", "2026-12-26T09:50", "Josué Estrada",
@@ -49,9 +106,64 @@ export const posts = [
 ];
 
 export function forMove(clubId, category, player) {
-  return posts.filter(p => p.clubs[clubId] === category && p.player === player);
+  return selectPosts(clubId).filter(p => p.clubs[clubId] === category && p.player === player);
 }
 export function selectPosts(clubId = "", account = "") {
   return posts.filter(p => (!clubId || Object.hasOwn(p.clubs, clubId)) &&
     (!account || p.handle === account)).sort((a,b) => b.date.localeCompare(a.date));
 }
+
+// This directory is editorial. A recommendation is not a live subscription,
+// an accuracy score, or permission to publish every post from an account.
+function source(handle, type, reason, article = "", review = false) {
+  return { handle, name: accounts[handle], type, reason, review,
+    profile: "https://x.com/" + handle, evidence: article ? articles[article] : "" };
+}
+const reporter = (handle, reason, article = "", review = false) =>
+  source(handle, "Periodista", reason, article, review);
+const clubChannel = handle => source(handle, "Club", "Anuncios oficiales del equipo.");
+
+export const radar = {
+  uni: [
+    reporter("Gustavo_p4", "Detalló el fichaje de Jean Carlo Olivares y la cesión a Juan Pablo II.", "olivares"),
+    reporter("gersoncuba2603", "Adelantó la llegada de Jhonny Vidales antes del anuncio de la U.", "vidales"),
+    reporter("olsendeportes", "Mercado colombiano. Informó sobre la situación contractual de Rodrigo Ureña.", "urena"),
+    clubChannel("Universitario"),
+  ],
+  ali: [
+    reporter("kevin23pacheco", "Reportó el acuerdo verbal con André Carrillo.", "carrillo"),
+    reporter("CHELONETA10", "Siguió las gestiones por Pedro Gallese y la posible cesión de Josué Estrada.", "gallese"),
+    reporter("theatharis", "Informó sobre las conversaciones por Juan Fedorco.", "fedorco"),
+    reporter("Gonza1583", "Reportó la propuesta de San Martín a Jean Pierre Archimbaud.", "santos"),
+    clubChannel("ClubALoficial"),
+  ],
+  mel: [
+    reporter("calobeto11", "Cobertura de Melgar en Arequipa para RPP. Siguió la llegada de Alejandro Pósito."),
+    reporter("HEstremadoyro", "Corresponsal de L1 Max en Arequipa. Útil para contrastar novedades del plantel.", "", true),
+    reporter("MacedoJeronimo", "Adelantó el acuerdo con Oswaldo Valenzuela y la duración del contrato.", "valenzuela"),
+    clubChannel("MelgarOficial"),
+  ],
+  cri: [
+    reporter("Denilson_Jarde", "Adelantó el fichaje de Alec Deneumostier para la zaga celeste.", "deneumostier"),
+    reporter("JeanMartinD", "Cubrió las negociaciones para renovar con Christofer Gonzales.", "canchita"),
+    source("RPPDeportes", "Medio", "Entrevistas a la dirigencia. Julio César Uribe habló sobre Deneumostier y Arancibia.", "uribe"),
+    clubChannel("ClubSCristal"),
+  ],
+  cie: [
+    reporter("MacedoJeronimo", "Reportó el acuerdo con Alexis Arias tras su paso por Comerciantes Unidos.", "chaka"),
+    reporter("Gusadro", "Cobertura de Cienciano. La referencia en X sobre José Manzaneda es de 2025.", "manzaneda", true),
+    reporter("AndresCaba04", "Mercado boliviano. Reportó la posible llegada de Roberto Hinojoza desde Blooming.", "hinojoza"),
+    source("Ciencianista", "Comunidad", "Pistas de la hinchada. La referencia en X sobre Christian Cueva es de 2024.", "cueva", true),
+    clubChannel("Club_Cienciano"),
+  ],
+  sba: [
+    reporter("MacedoJeronimo", "Detalló el posible vínculo de Ariel Muñoz para el centenario.", "munoz"),
+    reporter("DiegoSotomayor7", "Informó sobre el regreso de Sebastián Aranda desde Letonia.", "aranda"),
+    source("PortalRosado", "Comunidad", "Actualidad institucional y seguimiento de la licencia del club chalaco."),
+    clubChannel("sportboys"),
+  ],
+};
+
+export const radarTeams = Object.keys(radar);
+export const sourceCount = new Set(Object.values(radar).flat()
+  .filter(s => s.type !== "Club").map(s => s.handle.toLowerCase())).size;
