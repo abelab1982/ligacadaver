@@ -15,6 +15,7 @@ const Season2027 = lazy(() => import("./pages/Season2027"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const LoginPage = lazy(() => import("./pages/Login"));
 const RegisterPage = lazy(() => import("./pages/Register"));
+const RadarAdmin = lazy(() => import("./pages/RadarAdmin"));
 const AdminPage = lazy(() => import("./pages/Admin"));
 const PizarraPage = lazy(() => import("./pages/Pizarra"));
 const GoleadoresPage = lazy(() => import("./pages/Goleadores"));
@@ -72,6 +73,7 @@ const App = () => (
             {/* Auth routes - lazy loaded + wrapped with AuthProvider */}
             <Route path="/login" element={<WithAuth><LoginPage /></WithAuth>} />
             <Route path="/registro" element={<WithAuth><RegisterPage /></WithAuth>} />
+            <Route path="/admin/radar" element={<WithAuth><RadarAdmin /></WithAuth>} />
             <Route path="/admin" element={<WithAuth><AdminPage /></WithAuth>} />
 
             {/* Catch-all */}

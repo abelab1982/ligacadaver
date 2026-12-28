@@ -17,3 +17,7 @@ verify_jwt = false
 
 [functions.top-scorers]
 verify_jwt = false
+
+# Authenticated by single-use cron tickets, never by an end-user JWT.
+[functions.x-radar]
+verify_jwt = false

@@ -1,0 +1,28 @@
+# Piloto de fichajes 2027
+
+El piloto arranca en pausa y consume como máximo 4 000 lecturas estimadas durante toda su vida, sin reinicios mensuales. La tarifa de referencia es de USD 0.005 por publicación. Revisar la [tarifa de X](https://docs.x.com/x-api/getting-started/pricing) antes de activar. El saldo de X prevalece sobre la estimación.
+
+## Despliegue
+
+1. Comprobar el proyecto que usa Vercel mediante VITE_SUPABASE_URL. Hay una referencia histórica distinta en config.toml. Seleccionar explícitamente el proyecto correcto para cada despliegue.
+2. Aplicar la migración x_radar_pilot una sola vez. Habilita pg_cron y pg_net. Desplegar la función x-radar con index.ts y search.mjs. La autenticación se realiza con un ticket de un solo uso validado en la base de datos.
+3. Para una instalación nueva, el propietario de la base de datos define una sola vez el destino correcto mientras el piloto está detenido. Reemplazar PROJECT_REF por el identificador verificado.
+
+```sql
+update radar_private.pilot
+set endpoint='https://PROJECT_REF.supabase.co/functions/v1/x-radar'
+where not enabled and endpoint is null;
+```
+
+4. En la consola de X usar un proyecto dedicado con acceso a búsqueda reciente, limitar el gasto a USD 20 y desactivar la recarga automática. Guardar el Bearer Token únicamente en los secretos de Supabase Edge Functions con el nombre X_BEARER_TOKEN. Nunca colocarlo en variables VITE, migraciones, incidencias o registros.
+5. Con la cuenta administradora abrir /admin/radar y activar el piloto. Comprobar el contador y la hora en el siguiente cuarto de hora. Pausar desde el mismo panel. Una tanda en curso puede terminar al pausar.
+
+## Operación
+
+La primera búsqueda cubre los últimos 15 minutos con un minuto de margen. Cada ejecución procesa una página por grupo y conserva la paginación. El filtro reduce el gasto y puede omitir anuncios. Revisar los resultados y las palabras clave antes de ampliar la cobertura. Al cambiar una búsqueda, versionar su identificador para evitar reutilizar cursores.
+
+Solo se guardan el ID y la fecha de la publicación en la cola privada. Las decisiones manuales añaden equipo, jugador y estado. Comprobar en X que la fuente y el mensaje coinciden. Descartar publicaciones eliminadas. Guardar para edición no modifica la web pública ni la clasificación. La selección revisada se incorpora al archivo editorial del repositorio y se somete a las pruebas existentes.
+
+Un fallo ambiguo detiene el proceso y retiene la reserva de la tanda completa. Revisar el panel de consumo de X antes de reanudar. No restablecer el contador para saltarse el tope. Con menos de diez lecturas disponibles se detiene el piloto porque X exige un lote mínimo de diez. Reiniciar la ventana vencida abandona las horas sin procesar y conserva el consumo.
+
+Ejecutar `node --test scripts/*.test.mjs` desde la raíz. Las pruebas locales no hacen llamadas a X.
