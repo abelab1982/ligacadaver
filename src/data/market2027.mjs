@@ -1,3 +1,5 @@
+import { seasonTable } from "./archive2026.mjs";
+
 // Editorial snapshot. The market directory does not define the championship roster.
 export const cutoff = "27 dic 2026";
 const sources = {
@@ -305,7 +307,11 @@ const originIds = new Map(directory.map(c => [c.name, c.id]));
 originIds.set("Melgar", "mel");
 originIds.set("Juan Pablo II", "jpi");
 
-export const clubs = directory.map(club => {
+const places = new Map(seasonTable("acumulada").teams.map((team, i) => [team.id, i]));
+const place = club => places.get(club.id) ?? places.size;
+export const clubs = [...directory].sort((a, b) =>
+  place(a) - place(b) || a.name.localeCompare(b.name, "es")
+).map(club => {
   const transfers = directory.flatMap(dest => dest.moves
     .filter(m => originIds.get(m.from) === club.id)
     .map(m => ({

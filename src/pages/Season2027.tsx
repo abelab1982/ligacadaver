@@ -133,8 +133,7 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
 function Directory({ favorite }: { favorite: string }) {
   const { active, query, announced, suffix, update } = useMarketView();
   const counts = sections.map(k => filterClubs(query, announced && k !== "voceados", k).reduce((n,c) => n + c.moves.length, 0));
-  const visible = filterClubs(query, announced, active).sort((a,b) =>
-    Number(b.id === favorite) - Number(a.id === favorite) || a.name.localeCompare(b.name, "es"));
+  const visible = filterClubs(query, announced, active);
   const total = visible.reduce((sum,c) => sum + c.moves.length, 0);
   const label = total === 1 ? { altas: "alta", bajas: "baja", voceados: "vínculo" }[active] :
     active === "voceados" ? "vínculos" : categories[active].toLowerCase();

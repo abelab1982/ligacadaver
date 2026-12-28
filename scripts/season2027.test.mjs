@@ -124,3 +124,12 @@ test("reports, transfers, loans, returns and retirements retain the correct dire
   assert.equal(lookup("cie","altas","Flavio Alcedo").from, "Sporting Cristal");
   assert.ok(filterClubs("", true, "bajas").flatMap(c => c.moves).every(m => m.announced));
 });
+
+test("market tabs preserve the final 2026 standings followed by promoted clubs", () => {
+  const order = [...seasonTable("acumulada").teams.slice(0,16).map(t => t.id), "man", "usm"];
+  assert.deepEqual(clubs.map(c => c.id), order);
+  for (const category of Object.keys(categories)) {
+    const ids = filterClubs("", false, category).map(c => c.id);
+    assert.deepEqual(ids, order.filter(id => ids.includes(id)));
+  }
+});
