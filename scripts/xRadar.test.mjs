@@ -16,7 +16,7 @@ test("the three queries cover exactly 26 distinct editorial accounts with no use
     const q=job.url.searchParams.get("query");
     assert.ok(q.length <= 512 && q.includes("-is:retweet") && q.includes("-is:reply"));
     assert.equal(job.url.searchParams.has("expansions"),false);
-    assert.equal(job.start,"2026-12-28T05:59:00Z");
+    assert.equal(job.start,"2026-12-27T18:14:00Z");
     assert.equal(job.end,"2026-12-28T06:14:00Z");
   }
 });
@@ -60,4 +60,17 @@ test("API errors and missing credentials stop collection without retrying", asyn
   await assert.rejects(collect(lease,"mock",async()=>Response.json({meta:{result_count:3}})),/unexpected_response/);
   await assert.rejects(collect(lease,"mock",async()=>response([{id:"bad"}])),/invalid_post/);
   assert.throws(()=>plan({...lease,cursors:{[searches[0].key]:{start:"2026-12-01T00:00:00Z"}}}),/expired_window/);
+});
+
+test("08:00 and 20:00 Lima cover contiguous windows, including across midnight", async () => {
+  let cursors={};
+  for (const now of ["2026-12-28T13:00:00Z","2026-12-29T01:00:00Z","2026-12-29T13:00:00Z"]) {
+    const batch={...lease,now,cursors};
+    for(const job of plan(batch)) {
+      assert.equal(Date.parse(job.end)-Date.parse(job.start),12*3600000);
+      assert.equal(Date.parse(job.end), Date.parse(now)-60000);
+      if (cursors[job.key]) assert.equal(job.start,cursors[job.key].start);
+    }
+    cursors=(await collect(batch,"mock",async()=>response())).cursors;
+  }
 });

@@ -21,7 +21,7 @@ const problems: Record<string,string> = {
   x_402: "Revisa el saldo del proyecto en X.",
   x_403: "Revisa los permisos de lectura del proyecto de X.",
   x_429: "Se alcanzó un límite de X. Espera antes de reanudar.",
-  expired_window: "Se venció el período de búsqueda. Reinicia la ventana para recuperar los últimos 15 minutos.",
+  expired_window: "Se venció el período de búsqueda. Reinicia la ventana para recuperar las últimas 12 horas.",
 };
 
 function ReviewRow({item, busy, save}: {item:Review; busy:boolean;
@@ -74,7 +74,7 @@ export default function RadarAdmin() {
       {loading ? <p>Cargando…</p> : !user ? <Link className="text-primary" to="/login">Iniciar sesión</Link> :
         !isAdmin ? <p>Se requiere el rol de administrador.</p> : <>
         <div className="flex items-center justify-between my-4">
-          <p className="text-sm">26 cuentas · Cada 15 minutos</p>
+          <p className="text-sm">26 cuentas · Cada 12 horas · 8 a. m. y 8 p. m. (Lima)</p>
           <button className={button} disabled={busy} onClick={() => run("status")}>Actualizar</button>
         </div>
         {error && <p role="alert">No se pudo completar la operación. Actualiza para verificar el estado.</p>}

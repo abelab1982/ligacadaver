@@ -26,7 +26,7 @@ export function plan({now, cursors, reserved}) {
     if (reserved < 10) break;
     const size = Math.min(20, reserved);
     const previous = cursors[key];
-    const start = previous?.start ?? iso(end - 15*60000);
+    const start = previous?.start ?? iso(end - 12*60*60000);
     const until = previous?.end ?? iso(end);
     if (Date.parse(start) < end - 6.99*86400000) throw new Error("expired_window");
     if (!(Date.parse(start) < Date.parse(until)) || query.length > 512) throw new Error("invalid_window");
