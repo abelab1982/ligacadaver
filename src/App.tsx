@@ -8,6 +8,7 @@ import { GTMPageViewTracker } from "@/components/GTMPageViewTracker";
 import { AuthProvider } from "@/contexts/AuthContext";
 import { Loader2 } from "lucide-react";
 import Index from "./pages/Index";
+import Archive2026 from "./pages/Archive2026";
 
 // Lazy load non-critical routes (code splitting)
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -46,6 +47,11 @@ const App = () => (
           <Routes>
             {/* Main route - eagerly loaded for best FCP */}
             <Route path="/" element={<Index />} />
+
+            <Route path="/historico/2026" element={<Archive2026 />} />
+            <Route path="/historico/2026/equipos/:slug" element={<TeamPage />} />
+            <Route path="/historico/2026/apertura/:round" element={<RoundPage tournament="apertura" />} />
+            <Route path="/historico/2026/clausura/:round" element={<RoundPage tournament="clausura" />} />
 
             {/* Public routes - lazy loaded */}
             <Route path="/pizarra" element={<PizarraPage />} />

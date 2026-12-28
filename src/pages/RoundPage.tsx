@@ -1,20 +1,20 @@
 import { Link, useParams } from "react-router-dom";
-import { useMemo } from "react";
 import { ArrowLeft, Calculator } from "lucide-react";
 import { Header } from "@/components/Header";
 import { Seo, SITE_URL } from "@/components/Seo";
 import { TeamLogo } from "@/components/TeamLogo";
 import { MatchStatusBadge } from "@/components/MatchStatusBadge";
-import { useFixtures } from "@/hooks/useFixtures";
+import { fixtures2026 } from "@/data/archive2026.mjs";
 import { initialTeams } from "@/data/teams";
 import { teamIdToSlug } from "@/data/teamSlugs";
-import fixtureData from "@/data/fixture.json";
 import NotFound from "./NotFound";
 import {
   TOTAL_ROUNDS,
   buildRoundRoute,
   tournaments,
 } from "@/data/seoRoutes.mjs";
+
+const base = "/historico/2026";
 
 /**
  * One page per matchday — the counterpart to the pre-rendered HTML that
@@ -35,43 +35,15 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
   const tournament = tournaments[tournamentSlug];
   const isValid = Number.isInteger(round) && round >= 1 && round <= TOTAL_ROUNDS;
 
-  const { fixtures } = useFixtures();
-
-  // The Apertura calendar also ships in fixture.json, so the page has something
-  // to show before (or without) the network request.
-  const localPairings = useMemo(() => {
-    if (tournamentSlug !== "apertura") return [];
-    const entry = fixtureData.matches.find((m) => m.round === round);
-    return entry ? entry.matches : [];
-  }, [tournamentSlug, round]);
-
-  const roundMatches = useMemo(() => {
-    if (!isValid) return [];
-    const live = fixtures.filter(
-      (f) => f.round === round && f.tournament === tournament.code
-    );
-    if (live.length > 0) return live;
-    return localPairings.map((m) => ({
-      id: m.id,
-      round,
-      homeId: m.homeId,
-      awayId: m.awayId,
-      homeScore: null,
-      awayScore: null,
-      status: "NS" as const,
-      isLocked: false,
-      kickOff: null,
-      tournament: tournament.code as "A" | "C",
-      homePrediction: null,
-      awayPrediction: null,
-    }));
-  }, [isValid, fixtures, round, tournament, localPairings]);
+  const roundMatches = fixtures2026.filter(
+    f => f.round === round && f.phase === tournamentSlug
+  );
 
   // An out-of-range matchday is a genuine 404, not a redirect to the home page:
   // a soft-404 would get the URL indexed as a duplicate of the calculator.
   if (!isValid) return <NotFound />;
 
-  const seo = buildRoundRoute(tournamentSlug, round, localPairings);
+  const seo = buildRoundRoute(tournamentSlug, round, roundMatches);
   const team = (id: string) => initialTeams.find((t) => t.id === id);
 
   const jsonLd = {
@@ -79,7 +51,7 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
     "@type": "SportsEvent",
     name: `Fecha ${round} - ${tournament.label} 2026`,
     description: seo.description,
-    url: `${SITE_URL}${seo.path}`,
+    url: `${SITE_URL}${base}${seo.path}`,
     superEvent: { "@type": "SportsOrganization", name: "Liga 1", url: SITE_URL },
   };
 
@@ -90,35 +62,35 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
       <Seo
         title={seo.title}
         description={seo.description}
-        path={seo.path}
+        path={base + seo.path}
         jsonLd={jsonLd}
       />
       <Header />
 
       <main className="max-w-2xl mx-auto px-4 py-6">
         <Link
-          to="/"
+          to={base}
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground mb-4"
         >
-          <ArrowLeft className="w-3 h-3" /> Volver a la calculadora
+          <ArrowLeft className="w-3 h-3" /> Histórico 2026
         </Link>
 
         <h1 className="text-2xl font-bold">{seo.heading}</h1>
         <p className="text-sm text-muted-foreground mt-1 mb-5">{seo.intro}</p>
 
         <Link
-          to="/"
+          to={base + "?tabla=" + tournamentSlug}
           className="inline-flex items-center gap-2 rounded-lg bg-primary/10 border border-primary/30 text-primary px-3 py-2 text-sm font-medium hover:bg-primary/20 transition-colors mb-6"
         >
           <Calculator className="w-4 h-4" />
-          Simular esta fecha en la calculadora
+          Ver la tabla final del torneo
         </Link>
 
         <ul className="space-y-2">
           {roundMatches.map((match) => {
             const home = team(match.homeId);
             const away = team(match.awayId);
-            const played = match.status !== "NS";
+            
             return (
               <li
                 key={match.id}
@@ -126,7 +98,7 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
               >
                 <div className="flex-1 flex items-center gap-2 justify-end min-w-0 text-right">
                   <Link
-                    to={`/equipos/${teamIdToSlug[match.homeId] ?? ""}`}
+                    to={`${base}/equipos/${teamIdToSlug[match.homeId] ?? ""}`}
                     className="text-sm leading-tight hover:text-primary transition-colors"
                   >
                     {home?.name ?? match.homeId}
@@ -144,9 +116,9 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
 
                 <div className="flex flex-col items-center gap-0.5 w-16 shrink-0">
                   <span className="font-bold tabular-nums">
-                    {played ? `${match.homeScore ?? "-"} - ${match.awayScore ?? "-"}` : "vs"}
+                    {match.homeScore} - {match.awayScore}
                   </span>
-                  <MatchStatusBadge status={match.status} />
+                  <MatchStatusBadge status="FT" />
                 </div>
 
                 <div className="flex-1 flex items-center gap-2 min-w-0">
@@ -160,7 +132,7 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
                     />
                   )}
                   <Link
-                    to={`/equipos/${teamIdToSlug[match.awayId] ?? ""}`}
+                    to={`${base}/equipos/${teamIdToSlug[match.awayId] ?? ""}`}
                     className="text-sm leading-tight hover:text-primary transition-colors"
                   >
                     {away?.name ?? match.awayId}
@@ -185,7 +157,7 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
             {Array.from({ length: TOTAL_ROUNDS }, (_, i) => i + 1).map((n) => (
               <Link
                 key={n}
-                to={`/${tournamentSlug}/fecha-${n}`}
+                to={`${base}/${tournamentSlug}/fecha-${n}`}
                 aria-current={n === round ? "page" : undefined}
                 className={`rounded px-2 py-1 text-xs border transition-colors ${
                   n === round
@@ -198,7 +170,7 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
             ))}
           </div>
           <Link
-            to={`/${otherSlug}/fecha-1`}
+            to={`${base}/${otherSlug}/fecha-1`}
             className="inline-block mt-3 text-xs text-primary hover:underline"
           >
             Ver las fechas del {tournaments[otherSlug].label}

@@ -1,3 +1,4 @@
+import { fixtures2026 } from "./archive2026.mjs";
 /**
  * Single source of truth for the SEO copy of every indexable route.
  *
@@ -37,74 +38,29 @@ export const teams = [
   { slug: "deportivo-moquegua", name: "Deportivo Moquegua", city: "Moquegua", stadium: "25 de Noviembre" },
 ];
 
-/** Questions worth ranking for, reused as FAQPage structured data. */
 export const homeFaq = [
-  {
-    question: "¿Cómo funciona la calculadora de la Liga 1 2026?",
-    answer:
-      "Eliges el marcador de cada partido que falta jugar y la tabla de posiciones se reordena al instante. Los resultados ya jugados se cargan solos desde la fecha en curso, así que solo completas lo que todavía está por definirse en el Apertura, el Clausura y la tabla acumulada.",
-  },
-  {
-    question: "¿Se guardan mis pronósticos si cierro la página?",
-    answer:
-      "Sí. Tus pronósticos quedan guardados en tu navegador y siguen ahí cuando vuelves a entrar. Además el link de la página incluye tu simulación, así que puedes copiarlo y compartirlo por WhatsApp para que otra persona vea exactamente la misma tabla.",
-  },
-  {
-    question: "¿Qué son los porcentajes de campeón, Libertadores y descenso?",
-    answer:
-      "Son probabilidades calculadas con miles de simulaciones del campeonato (método Monte Carlo). Partimos de los resultados reales y de los marcadores que tú ya elegiste, y simulamos los partidos restantes usando el promedio de goles a favor y en contra de cada equipo. El porcentaje indica en cuántas de esas simulaciones el equipo terminó campeón, en zona de Libertadores o en zona de descenso.",
-  },
-  {
-    question: "¿Cada cuánto se actualizan los resultados de la Liga 1?",
-    answer:
-      "Los marcadores se actualizan automáticamente cada 30 segundos, incluso durante los partidos en vivo. Los encuentros ya finalizados quedan bloqueados para que la tabla siempre parta de datos reales.",
-  },
-  {
-    question: "¿Puedo simular la tabla acumulada y no solo el Apertura?",
-    answer:
-      "Sí. La calculadora tiene tres vistas: Torneo Apertura, Torneo Clausura y tabla acumulada. Los pronósticos que cargas en el Apertura y el Clausura se suman automáticamente en la acumulada, que es la que define los cupos a Copa Libertadores, Copa Sudamericana y el descenso.",
-  },
-  {
-    question: "¿La calculadora es gratis?",
-    answer:
-      "Sí, es completamente gratis y no necesitas registrarte ni crear una cuenta para usarla.",
-  },
+  { question: "¿Quién ganó la Liga 1 2026?", answer: "Alianza Lima venció a Universitario 6–5 en penales tras el 1–1 global." },
+  { question: "¿Por qué Sport Huancayo clasificó a la Libertadores?", answer: "Ganó el Clausura, disputó la semifinal y obtuvo un cupo pese a terminar sexto en la acumulada." },
 ];
 
-const homeSections = [
-  {
-    heading: "Simula el Torneo Apertura, el Clausura y la tabla acumulada",
-    paragraphs: [
-      "La calculadora carga el fixture completo de la Liga 1 2026 con los resultados reales ya disputados. Tú solo eliges los marcadores de los partidos que faltan y la tabla de posiciones se reordena en vivo: puntos, partidos jugados, diferencia de gol y goles a favor se recalculan con cada cambio.",
-      "Puedes moverte entre las tres tablas que importan en el fútbol peruano —Apertura, Clausura y acumulada— sin perder lo que ya pronosticaste. Todo lo que cargas en un torneo se refleja automáticamente en la acumulada.",
-    ],
-  },
-  {
-    heading: "Probabilidades reales de campeón, Libertadores y descenso",
-    paragraphs: [
-      "Además de la tabla, calculamos con miles de simulaciones qué probabilidad tiene cada equipo de salir campeón, de clasificar a la Copa Libertadores o a la Copa Sudamericana, y de pelear el descenso. El modelo usa el rendimiento real de cada club (goles a favor, goles en contra y localía) y respeta los marcadores que tú ya elegiste.",
-      "Es la diferencia entre \"si gana estos tres partidos queda primero\" y saber, en números, cuán probable es que eso ocurra.",
-    ],
-  },
-  {
-    heading: "Comparte tu tabla y compárala con la de tus amigos",
-    paragraphs: [
-      "Cada simulación tiene su propio link. Copia la dirección y mándala por WhatsApp: quien la abra verá exactamente los mismos marcadores y la misma tabla que tú. También puedes descargar la tabla como imagen lista para publicar en redes.",
-      "Y si te olvidas de guardar el link, no pasa nada: tus pronósticos quedan en tu navegador y siguen ahí la próxima vez que entres.",
-    ],
-  },
-];
-
-/** Zones rendered in the standings legend, reused in the pre-rendered copy. */
+const archive = {
+  path: "/historico/2026",
+  title: "Histórico Liga 1 2026 | Tablas finales, resultados y playoffs",
+  description: "Consulta los 306 resultados de Apertura y Clausura, las sanciones, los playoffs y los clasificados a las copas de 2027.",
+  heading: "Liga 1 2026 • Alianza Lima campeón nacional",
+  intro: "Alianza Lima ganó el Apertura y Sport Huancayo ganó el Clausura. Revisa la acumulada final y los resultados de las 34 fechas.",
+  sections: [{ heading: "Playoffs", paragraphs: ["Universitario venció a Sport Huancayo 3–1 en el global. Alianza Lima ganó la final ante Universitario por 6–5 en penales."] }],
+  faq: homeFaq,
+  showZones: true,
+  priority: "0.9", changefreq: "yearly",
+};
 export const zones = [
-  { label: "Campeón", detail: "1.º puesto" },
-  { label: "Copa Libertadores", detail: "2.º a 4.º puesto" },
-  { label: "Copa Sudamericana", detail: "5.º a 8.º puesto" },
-  { label: "Descenso", detail: "17.º y 18.º puesto" },
+  { label: "Copa Libertadores", detail: "Alianza Lima, Universitario, Sport Huancayo y Melgar" },
+  { label: "Copa Sudamericana", detail: "Sporting Cristal, Deportivo Garcilaso, Cusco FC y Cienciano" },
+  { label: "Descenso", detail: "FC Cajamarca y UTC" },
 ];
-
-/** Links pre-rendered into every page so crawlers can reach the whole site. */
 export const primaryLinks = [
+  { path: archive.path, label: "Histórico 2026" },
   { path: "/", label: "Calculadora Liga 1 2026" },
   { path: "/goleadores", label: "Tabla de goleadores" },
   { path: "/pizarra", label: "Pizarra táctica" },
@@ -112,20 +68,8 @@ export const primaryLinks = [
 ];
 
 export const staticRoutes = [
-  {
-    path: "/",
-    title: "Calculadora Liga 1 2026 | Tabla de Posiciones, Acumulada y Pronósticos",
-    description:
-      "Simula la Liga 1 2026 partido por partido: tabla de posiciones del Apertura, Clausura y acumulada en vivo, con probabilidades de campeón, Libertadores y descenso. Gratis y sin registro.",
-    heading: "Calculadora Liga 1 2026: tabla de posiciones y pronósticos",
-    intro:
-      "Elige los marcadores de los partidos que faltan y mira cómo cambia la tabla de posiciones de la Liga 1 2026 al instante. Apertura, Clausura y tabla acumulada, con resultados en vivo y probabilidades de campeón, Copa Libertadores y descenso.",
-    sections: homeSections,
-    faq: homeFaq,
-    showZones: true,
-    priority: "1.0",
-    changefreq: "daily",
-  },
+  { ...archive, path: "/", title: "Calculadora Liga 1 | Resultados y cierre de 2026", priority: "1.0" },
+  archive,
   {
     path: "/goleadores",
     title: "Goleadores Liga 1 2026 | Tabla de máximos artilleros",
@@ -180,25 +124,14 @@ export const staticRoutes = [
   },
 ];
 
-const teamRoute = (team) => ({
+const teamRoute = team => ({
   path: `/equipos/${team.slug}`,
-  title: `${team.name} 2026 | Posición, fixture y resultados en la Liga 1`,
-  description: `${team.name} en la Liga 1 2026: posición en la tabla, puntos, próximos partidos, últimos resultados y datos del club. Simula sus partidos restantes en la calculadora.`,
+  title: `${team.name} 2026 | Acumulada y resultados de Liga 1`,
+  description: `Resultados de ${team.name} en el Apertura y Clausura 2026, puntos y posición final en la acumulada.`,
   heading: `${team.name} en la Liga 1 2026`,
-  intro: `Posición en la tabla, puntos, próximos partidos y últimos resultados de ${team.name} en la Liga 1 2026. ${team.name} juega de local en ${team.stadium} (${team.city}).`,
-  sections: [
-    {
-      heading: `Fixture y resultados de ${team.name}`,
-      paragraphs: [
-        `Consulta el calendario completo de ${team.name} en el Torneo Apertura y el Clausura, con los partidos ya disputados y los que faltan por jugar.`,
-        `Desde la calculadora puedes elegir el marcador de cada partido pendiente de ${team.name} y ver al instante en qué posición terminaría de la tabla acumulada, con qué probabilidad pelea el título y cuánto riesgo de descenso tiene.`,
-      ],
-    },
-  ],
-  priority: "0.7",
-  changefreq: "weekly",
+  intro: `Resultados de ${team.name} por jornada de la fase regular.`,
+  sections: [], priority: "0.7", changefreq: "yearly",
 });
-
 export const teamRoutes = teams.map(teamRoute);
 
 /** Short team id (as used in fixture.json) -> display name and slug. */
@@ -231,74 +164,25 @@ export const tournaments = {
 };
 
 const teamName = (id) => (teamsById[id] ? teamsById[id].name : id);
-
-/**
- * One indexable page per matchday.
- *
- * This is the long-tail play: nobody searches "calculadora liga 1" as often as
- * they search "tabla liga 1 fecha 15" or "resultados fecha 15 apertura", and a
- * single-page app has nothing to rank for those. Each page gets its own title,
- * description and — for the Apertura, whose calendar ships in fixture.json —
- * the actual matchups written into the HTML, so no two pages read alike.
- *
- * `pairings` is supplied by the caller: scripts/prerender.mjs reads
- * fixture.json from disk, the app imports it directly.
- */
-export const buildRoundRoute = (tournamentSlug, round, pairings = []) => {
+export function buildRoundRoute(tournamentSlug, round, pairings = []) {
   const tournament = tournaments[tournamentSlug];
-  const matchList = pairings
-    .map((m) => `${teamName(m.homeId)} vs ${teamName(m.awayId)}`)
-    .join(", ");
-
-  const paragraphs = [
-    matchList
-      ? `Los partidos de la Fecha ${round} del ${tournament.label} son: ${matchList}.`
-      : `Acá encuentras los partidos de la Fecha ${round} del ${tournament.label} con sus marcadores, y la tabla de posiciones tal como queda después de la jornada.`,
-    `Elige el resultado de cada partido que todavía no se juega y la tabla se reordena al instante. Los encuentros ya disputados se cargan solos y quedan bloqueados, así que la simulación siempre parte de datos reales.`,
-  ];
-
+  const label = `Fecha ${round} del ${tournament.label} 2026`;
   return {
-    path: `/${tournamentSlug}/fecha-${round}`,
-    tournamentSlug,
-    round,
-    title: `Fecha ${round} ${tournament.short} 2026 | Partidos, resultados y tabla de la Liga 1`,
-    description: `Partidos y resultados de la Fecha ${round} del ${tournament.label} 2026 de la Liga 1, con la tabla de posiciones actualizada. Simula los marcadores que faltan y mira cómo queda.`,
-    heading: `Fecha ${round} del ${tournament.label} 2026`,
-    intro: `Todos los partidos de la Fecha ${round} del ${tournament.label} de la Liga 1 2026, con resultados en vivo y la tabla de posiciones al día. Cambia cualquier marcador para ver cómo se mueve la tabla.`,
-    sections: [
-      { heading: `Partidos de la Fecha ${round}`, paragraphs },
-    ],
-    priority: "0.8",
-    changefreq: "daily",
+    path: `/${tournamentSlug}/fecha-${round}`, tournamentSlug, round,
+    title: `${label} | Resultados de la Liga 1`,
+    description: `Revisa los partidos y marcadores definitivos de la ${label} de la Liga 1 peruana.`,
+    heading: label, intro: "Resultados finales de la Liga 1 peruana.",
+    sections: [{ heading: "Marcadores", paragraphs: pairings.map(m =>
+      `${teamName(m.homeId)} ${m.homeScore}–${m.awayScore} ${teamName(m.awayId)}`) }],
+    priority: "0.8", changefreq: "yearly",
   };
-};
+}
 
-/**
- * All 34 matchday routes. Pass the fixture.json payload to bake the real
- * Apertura matchups in; the Clausura calendar only lives in the database, so
- * those pages ship the generic copy and the app fills in the live fixture.
- */
-export const buildRoundRoutes = (fixtureData) => {
-  const byRound = new Map();
-  if (fixtureData && Array.isArray(fixtureData.matches)) {
-    for (const entry of fixtureData.matches) byRound.set(entry.round, entry.matches);
-  }
+export const buildRoundRoutes = () => Object.keys(tournaments).flatMap(slug =>
+  Array.from({ length: TOTAL_ROUNDS }, (_, i) => buildRoundRoute(slug, i + 1,
+    fixtures2026.filter(f => f.phase === slug && f.round === i + 1))));
 
-  const routes = [];
-  for (const slug of Object.keys(tournaments)) {
-    for (let round = 1; round <= TOTAL_ROUNDS; round += 1) {
-      routes.push(
-        buildRoundRoute(slug, round, slug === "apertura" ? byRound.get(round) ?? [] : [])
-      );
-    }
-  }
-  return routes;
-};
-
-/**
- * Routes known without any data. scripts/prerender.mjs replaces the matchday
- * ones with the fixture-aware version before writing the HTML.
- */
-export const allRoutes = [...staticRoutes, ...teamRoutes, ...buildRoundRoutes(null)];
-
-export const findRoute = (path) => allRoutes.find((route) => route.path === path);
+export const archiveRoutes = [...teamRoutes, ...buildRoundRoutes()].map(route =>
+  ({ ...route, path: archive.path + route.path }));
+export const allRoutes = [...staticRoutes, ...teamRoutes, ...buildRoundRoutes(), ...archiveRoutes];
+export const findRoute = path => allRoutes.find(route => route.path === path);
