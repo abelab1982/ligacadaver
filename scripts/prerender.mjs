@@ -25,6 +25,7 @@ import {
   DEFAULT_IMAGE,
   SITE_NAME,
   SITE_URL,
+  archiveRoutes,
   buildRoundRoutes,
   homeFaq,
   primaryLinks,
@@ -39,25 +40,6 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const distDir = resolve(here, "..", "dist");
 const blogDir = resolve(here, "..", "src", "data", "blog");
-const fixturePath = resolve(here, "..", "src", "data", "fixture.json");
-
-/**
- * Matchday routes with the real Apertura calendar baked in, so each page ships
- * its own set of fixtures instead of 34 near-identical stubs.
- */
-const readRoundRoutes = async () => {
-  try {
-    return buildRoundRoutes(JSON.parse(await readFile(fixturePath, "utf8")));
-  } catch {
-    return buildRoundRoutes(null);
-  }
-};
-
-/**
- * Blog posts live as TypeScript modules, which Node can't import here, so we
- * lift their front-matter with a narrow regex. A post that doesn't match is
- * simply skipped — it still works in the app, it just isn't pre-rendered.
- */
 const readBlogRoutes = async () => {
   let files;
   try {
@@ -131,7 +113,7 @@ const webApplication = {
   operatingSystem: "Any",
   inLanguage: "es-PE",
   description:
-    "Calculadora y simulador de la tabla de posiciones de la Liga 1 2026 del fútbol peruano, con Torneo Apertura, Clausura, tabla acumulada y probabilidades de campeón y descenso.",
+    "Histórico de la Liga 1 2026 con resultados, tablas finales y playoffs.",
   offers: { "@type": "Offer", price: "0", priceCurrency: "PEN" },
   publisher: organization,
 };
@@ -353,8 +335,8 @@ const main = async () => {
     throw new Error("Unexpected placeholder in built index.html");
   }
 
-  const roundRoutes = await readRoundRoutes();
-  const routes = [...staticRoutes, ...teamRoutes, ...roundRoutes, ...(await readBlogRoutes())];
+  const roundRoutes = buildRoundRoutes();
+  const routes = [...staticRoutes, ...archiveRoutes, ...teamRoutes, ...roundRoutes, ...(await readBlogRoutes())];
 
   for (const route of routes) {
     const outputPath = outputPathFor(route.path);
@@ -374,7 +356,7 @@ const main = async () => {
   // renders src/pages/NotFound.tsx, which sets noindex so the soft-200 is not
   // indexed. The e2e suite covers that.
 
-  await writeSitemap(routes);
+  await writeSitemap(routes.filter(route => !/^\/(equipos|apertura|clausura)\//.test(route.path)));
 
   console.log(`Pre-rendered ${routes.length} routes into dist/`);
 };

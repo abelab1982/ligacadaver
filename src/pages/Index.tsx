@@ -1,7 +1,2 @@
-import { MainLayout } from "@/components/MainLayout";
-
-const Index = () => {
-  return <MainLayout />;
-};
-
-export default Index;
+// During the off-season the home page opens the completed championship.
+export { default } from "./Archive2026";
