@@ -1,26 +1,42 @@
-import { extra, inspect, advise } from "./review.mjs";
-// Keep this manifest synchronized with the editorial directory (tested in CI).
-// Version the key if a saved search changes. Never reuse its pagination token.
-const groups = {
-  peru1: ["Gustavo_p4","gersoncuba2603","Universitario","kevin23pacheco","CHELONETA10",
-    "theatharis","Gonza1583","ClubALoficial","MacedoJeronimo","DiegoSotomayor7"],
-  peru2: ["calobeto11","HEstremadoyro","MelgarOficial","Denilson_Jarde","JeanMartinD","ClubSCristal",
-    "Gusadro","Ciencianista","Club_Cienciano","PortalRosado","sportboys","RodrigoRoblesB3"],
-  regional1: ["CLMerlo","AndresCaba04","olsendeportes","RPPDeportes"],
-  clubs2: Object.values(extra),
-  scouts1: ["CristhianFanrr2","PSierraR","luissfabiani","gianfzelaya","urieliugt","lucas_rossafa"],
-};
-export const accounts = Object.values(groups).flat();
+import { inspect, advise } from "./review.mjs";
+import { extra, official } from "./channels.mjs";
+
+// Keep generic farewells out of the press queries. Five requests still cover all 44 sources.
+const teams = [...new Set([...Object.values(official), ...Object.values(extra)])];
+const pressA = ["Gustavo_p4","gersoncuba2603","kevin23pacheco","CHELONETA10","theatharis","Gonza1583",
+  "MacedoJeronimo","DiegoSotomayor7","calobeto11","HEstremadoyro","Denilson_Jarde","Gusadro"];
+const pressB = ["JeanMartinD","Ciencianista","PortalRosado","RodrigoRoblesB3"];
+const regional = ["CLMerlo","AndresCaba04","olsendeportes","RPPDeportes"];
+const scouts = ["CristhianFanrr2","PSierraR","luissfabiani","gianfzelaya","urieliugt","lucas_rossafa"];
+export const accounts = [...teams,...pressA,...pressB,...regional,...scouts];
 const filter = "(fichaje OR fichajes OR refuerzo OR refuerzos OR préstamo OR cedido OR acuerdo OR negocia OR oferta OR firmó OR firmará OR jugará OR llega OR renovación OR renovó OR salida OR vuelve OR bienvenido OR despedida OR contrato OR incorporación)";
 const region = " (Perú OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Callao OR Matute)";
-export const searches = Object.entries(groups).map(([key,handles]) => ({
-  // Restrict international reporters to Peruvian football, including Portuguese reports.
-  key, query: key === "scouts1" ?
-    "(" + handles.map(h=>"from:"+h).join(" OR ") + ") " +
-    "(Perú OR Peru OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Cusco OR Tarma OR Moquegua OR Comerciantes OR Huancayo OR Mannucci OR Grau OR Garcilaso OR Chankas OR Sullana OR Callao OR Matute OR peruano) (fichaje OR firma OR llega OR préstamo OR refuerzo OR negocia OR acordo OR acerto OR oferta OR jugará OR salida OR desmiente) -is:retweet -is:reply"
-    : "(" + handles.map(h => "from:" + h).join(" OR ") + ") " + (key==="clubs2"?filter.replace(" OR oferta",""):filter) +
-    (key === "regional1" ? region : "") + " -is:retweet -is:reply",
-}));
+const clubTerms = filter.replace(" OR negocia OR oferta","").slice(0,-1) + ' OR gracias OR éxitos OR "no continuará" OR "no seguirá" OR despedimos OR etapa)';
+const from = handles => "(" + handles.map(h=>"from:"+h).join(" OR ") + ")";
+const query = (key,authors,terms) => ({key,query:authors+" "+terms+" -is:retweet -is:reply"});
+export const searches = [
+  query("teamsA1",from(teams.slice(0,9)),clubTerms),
+  query("teamsB1",from(teams.slice(9)),clubTerms),
+  query("pressA1",from(pressA),filter),
+  query("pressB1","("+from(pressB).slice(1,-1)+" OR ("+from(regional)+region+"))",filter.replace(" OR fichajes","").replace(" OR refuerzos","")),
+  {key:"scouts1",query:from(scouts)+" " +
+    "(Perú OR Peru OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Cusco OR Tarma OR Moquegua OR Comerciantes OR Huancayo OR Mannucci OR Grau OR Garcilaso OR Chankas OR Sullana OR Callao OR Matute OR peruano) (fichaje OR firma OR llega OR préstamo OR refuerzo OR negocia OR acordo OR acerto OR oferta OR jugará OR salida OR desmiente) -is:retweet -is:reply"},
+];
+
+// A changed query cannot reuse a page token. Replay from the earliest relevant
+// checkpoint and let the queue's primary key absorb any overlapping post IDs.
+const legacy = {
+  teamsA1:["peru1","peru2","clubs2","clubs1"],
+  teamsB1:["clubs2","clubs1"],
+  pressA1:["peru1","peru2"],
+  pressB1:["peru2","regional1"],
+};
+function checkpoint(key,cursors) {
+  if (cursors[key]) return cursors[key];
+  const starts=(legacy[key] || []).filter(k=>k!=="clubs1" || !cursors.clubs2)
+    .map(k=>cursors[k]?.start).filter(Boolean).sort();
+  return starts.length ? {start:starts[0]} : undefined;
+}
 
 const iso = ms => new Date(ms).toISOString().slice(0,19) + "Z";
 export function plan({now, cursors, reserved}) {
@@ -33,11 +49,9 @@ export function plan({now, cursors, reserved}) {
     if (reserved < 10) break;
     // Preserve 4 units for up to two new authors when all five pages are full.
     const remaining = searches.length - jobs.length;
-    const cap = key === "peru1" || key === "peru2" ? 13 : 10;
+    const cap = key === "teamsA1" || key === "pressA1" ? 13 : 10;
     const size = Math.min(cap, reserved - 10 * (Math.min(remaining,Math.floor(reserved/10))-1));
-    // Reuse only the completed watermark after the change of account, never an old page token.
-    const previous = cursors[key] ?? (key === "clubs2" && cursors.clubs1?.start && !cursors.clubs1.token
-      ? {start:cursors.clubs1.start} : undefined);
+    const previous = checkpoint(key,cursors);
     const start = previous?.start ?? iso(end - 12*60*60000);
     const until = previous?.end ?? iso(end);
     if (Date.parse(start) < end - 6.99*86400000) throw new Error("expired_window");
@@ -70,7 +84,7 @@ export async function collect(lease, token, request = fetch, aiKey = "") {
     const response = await request(job.url, {
       headers: {Authorization:"Bearer " + token}, redirect:"error", signal:AbortSignal.timeout(6000),
     });
-    const optional=job.key==="clubs2" || job.key==="scouts1";
+    const optional=job.key==="teamsB1" || job.key==="scouts1";
     if (optional && response.status===400){
       warn.push("revisar_fuentes");
       continue;

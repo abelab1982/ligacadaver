@@ -10,9 +10,9 @@ import {clubs} from "../src/data/market2027.mjs";
 
 const now="2026-12-29T13:00:00Z", lease={now,cursors:{},reserved:60};
 const first="CristhianFanrr2", second="PSierraR";
-test("six regional reporters share one scoped search, with a versioned club search",()=>{
+test("five batches separate club farewells and press reports",()=>{
  const jobs=plan(lease);
- assert.deepEqual(jobs.map(j=>j.key),["peru1","peru2","regional1","clubs2","scouts1"]);
+ assert.deepEqual(jobs.map(j=>j.key),["teamsA1","teamsB1","pressA1","pressB1","scouts1"]);
  assert.equal(jobs.reduce((n,j)=>n+j.size,0),56);
  assert.equal(sourceCount+clubs.length,accounts.length);
  assert.ok(allSources.every(s=>accounts.includes(s.handle)));
@@ -80,11 +80,26 @@ test("timeline sources have dates in order and supported clubs, with no extra po
  assert.ok(posts.every(p=>!p.article.includes("undefined")));
 });
 
-test("only the completed watermark, never a pagination token, is reusable for the new query",()=>{
+test("replay an unfinished window on a changed query without reusing a pagination token",()=>{
  const start="2026-12-29T01:01:02Z";
- const job=previous=>plan({...lease,cursors:{clubs1:previous}}).find(j=>j.key==="clubs2");
+ const job=previous=>plan({...lease,cursors:{clubs1:previous}}).find(j=>j.key==="teamsB1");
  assert.equal(job({start}).start,start);
  assert.equal(job({start,token:"old"}).url.searchParams.has("next_token"),false);
  assert.match(job({start}).url.searchParams.get("query"),/from:cu_cutervo/);
  assert.ok(!accounts.includes("ClubCUoficial"));
+});
+
+test("all clubs get farewell terms without flooding the journalist queries or losing cursors",()=>{
+ const cursors={peru1:{start:"2026-12-29T00:59:04Z"},peru2:{start:"2026-12-29T00:59:04Z"},
+   clubs1:{start:"2026-12-29T00:59:04Z"},regional1:{start:"2026-12-29T00:59:04Z"}};
+ const jobs=plan({...lease,cursors});
+ const qs=jobs.map(j=>j.url.searchParams.get("query"));
+ for(const j of jobs.slice(0,4))assert.equal(j.start,cursors.peru1.start);
+ for (const q of qs.slice(0,2)) {
+   for(const term of ["gracias","éxitos","no continuará","no seguirá","despedimos"]) assert.ok(q.includes(term));
+ }
+ assert.ok(qs[0].includes("from:ClubALoficial"));
+ assert.ok(qs.slice(2).every(q=>!q.includes("gracias")));
+ const handles=qs.flatMap(q=>[...q.matchAll(/from:(\w+)/g)].map(m=>m[1]));
+ assert.deepEqual(handles.sort(),[...accounts].sort());
 });

@@ -10,6 +10,7 @@ const articles = {
   cali: "https://bolavip.com/pe/peruanos-en-el-exterior/desde-deportivo-cali-rompen-el-silencio-y-revelan-el-futuro-de-pedro-gallese",
   adt: "https://libero.pe/futbol-peruano/sporting-cristal/2026/12/13/fichajes-futbolista-dejara-filas-de-sporting-cristal-firmara-contrato-rival-liga-1-2027-308230",
   cusco: "https://www.futbolperuano.com/liga-1/noticias/cusco-fc-suma-a-delantero-de-sporting-cristal-a-su-plantel-del-2027-617093",
+  archExit: "https://rpp.pe/futbol/descentralizado/alianza-lima-anuncio-la-salida-de-jean-pierre-archimbaud-noticia-1724757",
   archi: "https://bolavip.com/pe/liga-1/jean-pierre-archimbaud-se-va-de-alianza-lima-y-despierta-el-interes-de-este-equipo-grande-de-la-liga-1",
   valenzuelaClub: "https://dev.ovacion.pe/noticias/fbc-melgar/video-fbc-melgar-anuncio-fichaje-oswaldo-valenzuela-temporada-2027",
   alecClub: "https://www.eldiez.com.pe/sporting-cristal-2/sporting-cristal-confirmo-el-fichaje-de-alec-deneumostier-quien-es-y-en-que-posicion-juega-liga-1-fbc-melgar-noticia/",
@@ -89,6 +90,8 @@ const vidales = { uni: "altas", mel: "bajas" };
 const sanMartin = { ali: "voceados", usm: "voceados" };
 
 export const posts = [
+  post("2137713451585638404", "ClubALoficial", "2026-12-28T19:52", "Jean Pierre Archimbaud",
+    "Alianza Lima se despidió del volante. El club no anunció su próximo equipo.", {ali:"bajas"}, "archExit", true),
   post("2133186076588073211", "PSierraR", "2026-12-16T08:02", "Rodrigo Ureña",
     "Sierra informa que la U expresó a Millonarios su interés por negociar el pase.", {uni:"voceados"}, "pipe"),
   post("2130154302932930575", "CristhianFanrr2", "2026-12-07T23:15", "Bryan Reyna",
@@ -96,7 +99,7 @@ export const posts = [
   post("2127224985349746873", "luissfabiani", "2026-11-29T21:15", "André Carrillo",
     "Fabiani describe negociaciones avanzadas por el regreso del extremo a Alianza.", {ali:"voceados"}, "fabiani"),
   post("2132840960937570376", "CHELONETA10", "2026-12-15T09:11", "Jean Pierre Archimbaud",
-    "Merizalde señala el interés de Melgar por recuperar al mediocampista.", {mel:"voceados",ali:"voceados"}, "archi"),
+    "Merizalde señala el interés de Melgar por recuperar al mediocampista.", {mel:"voceados",ali:"bajas"}, "archi"),
   post("2124878871258427816", "MacedoJeronimo", "2026-11-23T09:52", "Carlos Solís",
     "Macedo reporta conversaciones avanzadas entre el arquero de ADT y Sport Boys.", {sba:"voceados",adt:"voceados"}, "solis"),
   post("2133717585548263791", "ClubSCristal", "2026-12-17T19:14", "Alec Deneumostier",
@@ -134,7 +137,7 @@ export const posts = [
   post("2136837118005498087", "CHELONETA10", "2026-12-26T09:50", "Josué Estrada",
     "Merizalde reporta una cesión de Alianza Lima a San Martín.", sanMartin, "santos"),
   post("2136675714229326075", "Gonza1583", "2026-12-25T23:09", "Jean Pierre Archimbaud",
-    "El volante evalúa una propuesta de San Martín, según Gonzalo.", sanMartin, "santos"),
+    "El volante evalúa una propuesta de San Martín, según Gonzalo.", {usm:"voceados",ali:"bajas"}, "santos"),
   post("2136502395018375516", "olsendeportes", "2026-12-25T11:40", "Rodrigo Ureña",
     "Olsen informa sobre el interés de la U y el contrato vigente con Millonarios.", { uni: "voceados" }, "urena"),
   post("2135519773458866217", "kevin23pacheco", "2026-12-22T18:36", "André Carrillo",
@@ -228,6 +231,14 @@ export const allSources = [...Object.values(radar).flat(), ...regional];
 
 // Reviewed context. A denial of talks on a specific date does not close the transfer.
 export const developments = [
+  {player:"Jean Pierre Archimbaud", clubs:["ali","mel","usm"], events:[
+    {date:"2026-12-15", label:"Interés de Melgar", source:"Marcello Merizalde", url:"https://x.com/CHELONETA10/status/2132840960937570376",
+      detail:"Se reportó interés de Melgar por el mediocampista."},
+    {date:"2026-12-25", label:"Interés de San Martín", source:"Manuel Gonzalo", url:"https://x.com/Gonza1583/status/2136675714229326075",
+      detail:"Gonzalo informó de una propuesta de San Martín."},
+    {date:"2026-12-28", label:"Baja anunciada", source:"Alianza Lima", url:"https://x.com/ClubALoficial/status/2137713451585638404",
+      detail:"Alianza se despidió de Archimbaud sin confirmar destino."},
+  ]},
   {player:"Pedro Gallese", clubs:["ali"], events:[
     {date:"2026-12-02", label:"Desmentido de ese día", source:"Jessica Barrios · Bolavip", url:articles.cali,
       detail:"Juan Pablo Cobo, director deportivo de Deportivo Cali, negó que Alianza se hubiera acercado hasta esa fecha."},

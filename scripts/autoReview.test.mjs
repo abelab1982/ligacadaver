@@ -145,3 +145,31 @@ test("club announcements cannot be made by fan accounts, unverified channels or 
     assert.equal(check("Bienvenido, Pedro Gallese 2027",h).kind,"hold");
   }
 });
+
+test("a first-name farewell is flagged for review without guessing the transfer",async()=>{
+ const player="Jean Pierre Archimbaud";
+ const short="¡Gracias por todo, Jean Pierre! 💙 Gracias por tu entrega. Éxitos en tus próximos proyectos.";
+ const full=short.replace("Jean Pierre",player);
+ const check=(text,players=[player])=>inspect({text},"ClubALoficial",players,reporters);
+ assert.deepEqual(check(short),{handle:"ClubALoficial",club:"ali",kind:"hold",
+    reason:"despedida_por_verificar",suggested:player});
+ assert.equal(check(short,[player,"Jean Pierre Pérez"]).suggested,undefined);
+ assert.equal(check(full).kind,"departure");
+ assert.equal(check(player+" no seguirá en el club.").kind,"departure");
+ for (const msg of ["Gracias, "+player,"Gracias por todo, "+player+"!","Gracias por todo, "+player+"! Exitos en el partido.",
+    full+" Renovamos contigo.",full+" Y Pedro Gallese",full+" ¿Lo recuerdas?",full+" https://x.com/prensa/status/11",
+    full+" Entrenador del primer equipo",full+" Selección nacional",full+" Sigue con nosotros"]) {
+   assert.equal(check(msg,[player,"Pedro Gallese"]).kind,"hold",msg);
+ }
+ assert.equal(inspect({text:full},"Gustavo_p4",[player],reporters).kind,"hold");
+ const r=await collect({...lease,recheck:[],authors:{24:"ClubALoficial"},roster:[player]},"mock",async u=>{
+   const q=u.searchParams.get("query");
+   const data=q.includes("from:ClubALoficial")&&q.includes("gracias") ?
+     [{id:"2137713451585638404",created_at:lease.now,author_id:"24",text:short}] : [];
+   return Response.json({data,meta:{result_count:data.length}});
+ });
+ assert.equal(r.reads,1);
+ assert.equal(r.candidates[0].analysis.reason,"despedida_por_verificar");
+ assert.equal(r.calls,0);
+ assert.ok(!JSON.stringify(r).includes("Gracias"));
+});

@@ -128,7 +128,7 @@ export const staticRoutes = [
   { ...market, path: "/", priority: "1.0" },
   market,
   {
-    path:"/2027/radar",lastmod:"2026-12-28",title:"Radar de fichajes Liga 1 Perú 2027 | Reportes en X",
+    path:"/2027/radar",lastmod:"2026-12-29",title:"Radar de fichajes Liga 1 Perú 2027 | Reportes en X",
     heading:"El mercado en X", intro:"Comunicados de clubes y reportes de periodistas sobre el mercado de pases de la Liga 1 2027.",
     description:"Consulta las publicaciones sobre fichajes del fútbol peruano. Filtra por equipo o periodista y revisa la fuente original de cada movimiento.",
     sections:posts.map(p=>({heading:p.player,paragraphs:[p.author+" · "+p.context]})),priority:"0.9",changefreq:"daily",

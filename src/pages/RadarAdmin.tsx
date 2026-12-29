@@ -26,6 +26,12 @@ const problems: Record<string,string> = {
   expired_window: "Se venció el período de búsqueda. Reinicia la ventana para recuperar las últimas 12 horas.",
 };
 
+function priority(item:Review) {
+  if(item.state!=="pending")return 0;
+  if(item.analysis?.reason==="despedida_por_verificar" || item.analysis?.kind==="departure")return 2;
+  return 1;
+}
+
 function ReviewRow({item, busy, save}: {item:Review; busy:boolean;
   save:(action:string,id:string,team?:string,label?:string)=>void}) {
   const [team,setTeam] = useState(item.analysis?.club || "");
@@ -105,9 +111,9 @@ export default function RadarAdmin() {
           <RadarTrail signals={pilot.items}/>
           {pilot.automation && <MarketTrial trial={pilot.automation} pool={pilot.pool??[]} items={pilot.items} />}
           <h2 className="text-xl font-bold mt-6">Revisión editorial · {pilot.pending} pendientes</h2>
-          <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes recientes, primero los pendientes. Guardar una referencia la deja en la lista privada para edición. La publicación y el ranking requieren revisión aparte.</p>
+          <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes recientes, con prioridad para las posibles despedidas pendientes. Guardar una referencia la deja en la lista privada para edición. La publicación y el ranking requieren revisión aparte.</p>
           {!pilot.items.length && <p>La bandeja está vacía.</p>}
-          <ul>{pilot.items.map(item => <ReviewRow key={item.id} item={item} busy={busy} save={run} />)}</ul>
+          <ul>{[...pilot.items].sort((a,b)=>priority(b)-priority(a)).map(item => <ReviewRow key={item.id} item={item} busy={busy} save={run} />)}</ul>
         </>}
       </>}
     </main>

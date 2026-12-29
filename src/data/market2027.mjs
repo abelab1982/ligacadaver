@@ -2,7 +2,7 @@ import { clubAnnouncement } from "./xPosts2027.mjs";
 import { seasonTable } from "./archive2026.mjs";
 
 // Editorial snapshot. The market directory does not define the championship roster.
-export const cutoff = "27 dic 2026";
+export const cutoff = "28 dic 2026";
 const sources = {
   choi: { label: "Fútbol Peruano", url: "https://www.futbolperuano.com/liga-1/noticias/liga-1-deportivo-moquegua-suma-un-nuevo-refuerzo-para-2027-618277" },
   vidales: { label: "Depor", url: "https://depor.com/futbol-peruano/descentralizado/universitario-jhonny-vidales-es-anunciado-como-refuerzo-para-el-2027-liga-1-fichajes-noticia/" },
@@ -12,6 +12,7 @@ const sources = {
   tapia: { label: "El Comercio", url: "https://elcomercio.pe/deporte-total/futbol-peruano/renato-tapia-en-la-mira-de-alianza-lima-y-sporting-cristal-como-negocia-su-futuro-y-por-que-se-resiste-a-la-liga-1-pese-a-que-no-juega-desde-octubre-noticia/" },
   mora: { label: "El Futbolero", url: "https://www.elfutbolero.com.pe/liga1/boys-rechazo-la-oferta-de-alianza-por-mora-si-alianza-lo-quiere-tendra-que-negociar-20261227.html" },
   antoni: { label: "Infobae", url: "https://www.infobae.com/peru/deportes/2026/12/24/mateo-antoni-no-seguira-en-alianza-lima-zaguero-uruguayo-se-marcha-tras-conquistar-el-titulo-nacional/" },
+  archExit: { label: "RPP", url: "https://rpp.pe/futbol/descentralizado/alianza-lima-anuncio-la-salida-de-jean-pierre-archimbaud-noticia-1724757" },
   archimbaud: { label: "Infobae", url: "https://www.infobae.com/peru/deportes/2026/12/27/jean-pierre-archimbaud-entra-al-radar-de-la-universidad-san-martin-tras-caerse-las-conversaciones-con-adrian-quiroz/" },
   melarch: { label: "El Futbolero", url: "https://www.elfutbolero.com.pe/liga1/cartagena-llega-para-firmar-por-alianza-y-archimbaud-pretendido-por-melgar-podria-salir-20261222.html" },
   reyna: { label: "RPP", url: "https://rpp.pe/futbol/descentralizado/universitario-bryan-reyna-y-la-palabra-de-directivo-de-belgrano-por-nuevo-prestamo-a-la-espera-de-propuestas-noticia-1724453?itlk=ikmasleido" },
@@ -215,6 +216,7 @@ function exit(player, ref = "mercado", kind = "Baja", to = "", announced = false
 }
 const otherExits = {
   ali: [
+    exit("Jean Pierre Archimbaud", "archExit"),
     exit("Mateo Antoni", "antoni", "Fin de préstamo", "Argentinos Juniors"),
     exit("Alessandro Burlamaqui", "burlamaqui", "Baja", "Torreense"),
   ],
@@ -269,14 +271,13 @@ const leads = {
     lead("Renato Tapia", "Interés", "Alianza consultó por él. El volante prioriza seguir en el exterior.", "tapia"),
     lead("Oslimg Mora", "Oferta rechazada", "Sport Boys rechazó la primera propuesta.", "mora"),
     lead("Josué Estrada", "Acuerdo reportado", "Posible cesión a la Universidad San Martín.", "estrada", true),
-    lead("Jean Pierre Archimbaud", "Interés", "San Martín lo sigue para el mediocampo.", "archimbaud", true),
   ],
   uni: [
     lead("Rodrigo Ureña", "Interés", "El regreso requiere un acuerdo con Millonarios.", "urena"),
     lead("Bryan Reyna", "Posible retorno", "Belgrano dejó abierta la opción de otro préstamo.", "reyna"),
   ],
   cri: [lead("Renato Tapia", "Interés", "El volante también fue vinculado a Alianza. Prefiere seguir en el extranjero.", "tapia")],
-  mel: [lead("Jean Pierre Archimbaud", "Interés", "Melgar lo tendría en carpeta. Su vínculo con Alianza vence en diciembre.", "melarch")],
+  mel: [lead("Jean Pierre Archimbaud", "Interés", "Se reportó interés de Melgar. La despedida de Alianza no confirma su destino.", "melarch")],
   sba: [
     lead("Sebastián Aranda", "Posible retorno", "Podría volver luego de su préstamo en el FK Auda.", "aranda"),
     lead("Carlos Solís", "Voceado", "Se menciona al arquero de ADT para el arco rosado.", "mercado"),
@@ -295,7 +296,7 @@ const leads = {
   cha: [lead("Juan Manuel Tévez", "Interés", "El delantero figura entre las opciones tras su salida de Cusco FC.", "tevez")],
   usm: [
     lead("Josué Estrada", "Acuerdo reportado", "Préstamo desde Alianza Lima pendiente de anuncio.", "estrada"),
-    lead("Jean Pierre Archimbaud", "Interés", "El mediocampista de Alianza es una opción para Santa Anita.", "archimbaud"),
+    lead("Jean Pierre Archimbaud", "Interés", "Se reportó interés de San Martín. La despedida de Alianza no confirma su destino.", "archimbaud"),
     lead("Yordi Vílchez", "Voceado", "Se menciona su llegada desde FC Cajamarca.", "mercado"),
     lead("Caín Fara", "Voceado", "Posible incorporación tras dejar Universitario.", "mercado"),
   ],

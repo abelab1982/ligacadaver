@@ -42,6 +42,23 @@ function identify(raw) {
     if(candidate && !Object.values(names).flat().some(n=>has(clean(candidate),n)))return candidate;
   }
 }
+// A short form can suggest a person for review, never establish an identity.
+// Search only the addressee, not other names in a tribute or reply.
+function farewellName(raw,roster) {
+  const match=raw.match(/(?:gracias(?: por todo)?|muchos éxitos|hasta siempre|nos despedimos de)[\s,:!¡]+([\p{L}'-]+(?: +[\p{L}'-]+){0,3})(?=[!.,\n]|$)/iu);
+  if(!match) return undefined;
+  const alias=clean(match[1]);
+  if(!alias.includes(" "))return undefined;
+  const matches=roster.filter(n=>clean(n).startsWith(alias+" ") || clean(n).endsWith(" "+alias));
+  return matches.length===1 ? matches[0] : undefined;
+}
+function farewell(s) {
+  const thanks=/\b(gracias|agradecemos|agradecimiento|hasta siempre|nos despedimos)\b/.test(s);
+  const future=/\b(exitos|suerte|mejor)\b.{0,42}\b(proximos proyectos|nuevos proyectos|nuevos retos|proximos retos|nuevo desafio|nueva etapa|futuro profesional)\b/.test(s);
+  const closing=/\b(nuestros caminos se separan|finaliza su etapa|termina su etapa|culmina su etapa|no continuara|no seguira|nos despedimos de)\b/.test(s);
+  if(thanks && future) return "strong";
+  if(closing || future || /\b(gracias por todo|hasta siempre)\b/.test(s)) return "review";
+}
 export function inspect(post, handle, roster, reporters) {
   if (!handle) return hold("sin_autor_verificado");
   const base={handle};
@@ -59,6 +76,9 @@ export function inspect(post, handle, roster, reporters) {
   if (teams.length>1 || (owner && teams.length && !teams.includes(owner))) return hold("varios_clubes",base);
   const club=owner || teams[0];
   const players=roster.filter(n=>has(s,clean(n)));
+  const goodbye=owner && farewell(s);
+  if(goodbye && !players.length)
+    return hold("despedida_por_verificar",{...base,club,suggested:farewellName(raw,roster)});
   if(players.length!==1) return hold(players.length?"varios_jugadores":"sin_identidad",{...base,club,...(!players.length && {suggested:identify(raw)})});
   const player=players[0], info={...base,club,player};
   if (!club || excluded.has(handle) || (!owner && !reporters.includes(handle))) return hold("fuente_o_club",info);
@@ -69,6 +89,12 @@ export function inspect(post, handle, roster, reporters) {
     return hold("direccion_dudosa",info);
   if (/\b(desmintio|desmiente|desmentido|desmentida|descartado|frustrado|se cayo|no llegara|se enfrio|negociaciones rotas|rompio negociaciones|no hay acuerdo|sin acuerdo|se aleja)\b/.test(s) || (!owner && /\bno fichara\b/.test(s)))
     return hold("cambio_negociacion",info);
+  // One player, addressed by full name, and a separate wish for future projects.
+  // Never turn a generic thank-you or a partial identity into a confirmed exit.
+  if(goodbye==="strong" && /^(?:muchas )?gracias(?: por todo)?$/.test(left) &&
+     !/\b(no|nunca|seguira|continua|continuara|seguimos|capitan|rival|convocatoria|seleccion|prestamo|cedido|entrenador|contrato|202[0-5]|202[89]|y|tambien|pero)\b/.test(s)
+     && !raw.includes("@") && s.length<=300)
+    return {...info,kind:"departure",reason:"despedida_oficial"};
   if (/\b(y|e|o|pero|aunque|ni|tambien|otros|otro|otros|salvo|excepto|sin|aun|todavia|cerca|pendiente|negaria)\b/.test(s) ||
       raw.includes("@") || s.length>230 || /\b20(2[0-689]|1[0-9]|3\d)\b/.test(s))
     return hold("requiere_contexto",info);
@@ -77,6 +103,7 @@ export function inspect(post, handle, roster, reporters) {
   if(owner && /^(no continuara en (el club|nuestro|nuestra)|no seguira en (el club|nuestro|nuestra)|deja de (ser (jugador|parte)|pertenecer al club)|finaliza su etapa en)\b/.test(right)
     && !/\b(en calidad de|como capitan|lesionado|prestado|prestamo|negociaciones)\b/.test(right))
     return {...info,kind:"departure",reason:"salida_explicita"};
+  if(goodbye) return hold("despedida_por_verificar",info);
   if(/\b(no|nunca|descartado|desmiente|desmienten|falso|niega|caido|frustrado|tampoco|nada|opcion|ex|nunca|regresa de)\b/.test(s))
     return hold("negacion_o_condicion",info);
   if(owner) {

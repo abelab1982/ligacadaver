@@ -10,6 +10,7 @@ export type Trial = {runs:number; started:string; analyzed:number; held:number; 
   ai_ready:boolean; slots:number; warnings:string[]};
 const labels: Record<string,string> = {
   republicacion:"Cita o enlace a otra publicación",atribucion_externa:"Información atribuida a otra fuente",
+  despedida_por_verificar:"Posible despedida oficial. Verifica el nombre y el video antes de registrar la baja.",
   cambio_negociacion:"Cambio o desmentido por contrastar",
   arrival:"Alta anunciada",departure:"Baja anunciada",denial:"Desmentido",forecast:"Pronóstico explícito",
   negotiation:"Negociación",renewal:"Renovación",hold:"En espera",sin_identidad:"Sin coincidencia con el catálogo",
@@ -24,6 +25,7 @@ export function Assessment({item}:{item:Entry}){
   if (!a) return null;
   const duplicate=posts.some(p=>p.id===item.id);
   return <div className="my-2 space-y-1 text-sm">
+    {!duplicate && a.reason==="despedida_por_verificar" && <strong className="text-amber-400">Revisar despedida</strong>}
     <p className={duplicate||a.kind==="hold"?"text-muted-foreground":"text-emerald-400"}>
       {duplicate?"Ya figura en la web":a.kind==="hold"?"En espera · "+(labels[a.reason]||a.reason):labels[a.kind]}
     </p>

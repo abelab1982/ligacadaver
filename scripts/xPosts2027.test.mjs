@@ -77,3 +77,17 @@ test("official evidence must come from the club on that side of the move", () =>
     assert.equal(matching.length,1);
   }
 });
+
+test("Archimbaud has one confirmed departure and no inferred destination",()=>{
+ const player="Jean Pierre Archimbaud";
+ const ali=clubs.find(c=>c.id==="ali");
+ assert.ok(!ali.voceados.some(m=>m.player===player));
+ const exits=ali.bajas.filter(m=>m.player===player);
+ assert.equal(exits.length,1);
+ assert.equal(exits[0].to,"");
+ assert.equal(exits[0].announced,true);
+ assert.equal(exits[0].officialPost.url,"https://x.com/ClubALoficial/status/2137713451585638404");
+ assert.equal(forMove("ali","bajas",player).filter(p=>p.official).length,1);
+ assert.ok(!clubs.some(c=>c.altas.some(m=>m.player===player)));
+ for(const id of ["usm","mel"])assert.ok(clubs.find(c=>c.id===id).voceados.some(m=>m.player===player));
+});
