@@ -11,11 +11,13 @@ import logoFcc from "@/assets/logos/fcc.png";
 import logoGar from "@/assets/logos/gar.png";
 import logoGra from "@/assets/logos/gra.png";
 import logoJpi from "@/assets/logos/jpi.png";
+import logoMan from "@/assets/logos/man.png";
 import logoMel from "@/assets/logos/mel.png";
 import logoMoq from "@/assets/logos/moq.png";
 import logoSba from "@/assets/logos/sba.png";
 import logoShu from "@/assets/logos/shu.png";
 import logoUni from "@/assets/logos/uni.png";
+import logoUsm from "@/assets/logos/usm.png";
 import logoUtc from "@/assets/logos/utc.png";
 
 // Map team IDs to their logo imports
@@ -32,11 +34,13 @@ export const teamLogos: Record<string, string> = {
   gar: logoGar,
   gra: logoGra,
   jpi: logoJpi,
+  man: logoMan,
   mel: logoMel,
   moq: logoMoq,
   sba: logoSba,
   shu: logoShu,
   uni: logoUni,
+  usm: logoUsm,
   utc: logoUtc,
 };
 
