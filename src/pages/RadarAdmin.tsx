@@ -83,7 +83,7 @@ export default function RadarAdmin() {
       {loading ? <p>Cargando…</p> : !user ? <Link className="text-primary" to="/login">Iniciar sesión</Link> :
         !isAdmin ? <p>Se requiere el rol de administrador.</p> : <>
         <div className="flex items-center justify-between my-4">
-          <p className="text-sm">{sourceCount + clubs.length} cuentas en seguimiento · Cada 12 horas · 8 a. m. y 8 p. m. (Lima)</p>
+          <p className="text-sm">{sourceCount + clubs.length} cuentas en seguimiento · Todos los días a las 8 a. m., 11 a. m., 2 p. m., 5 p. m. y 9 p. m. (Lima)</p>
           <button className={button} disabled={busy} onClick={() => run("status")}>Actualizar</button>
         </div>
         {error && <p role="alert">No se pudo completar la operación. Actualiza para verificar el estado.</p>}

@@ -63,12 +63,19 @@ test("API errors and missing credentials stop collection without retrying", asyn
   assert.throws(()=>plan({...lease,cursors:{[searches[0].key]:{start:"2026-12-01T00:00:00Z"}}}),/expired_window/);
 });
 
-test("08:00 and 20:00 Lima cover contiguous windows, including across midnight", async () => {
+test("five daily Lima searches cover contiguous windows including the overnight gap", async () => {
   let cursors={};
-  for (const now of ["2026-12-28T13:00:00Z","2026-12-29T01:00:00Z","2026-12-29T13:00:00Z"]) {
+  for (const [now,hours] of [
+    ["2026-12-29T08:00:00-05:00",12], // Initial lookback
+    ["2026-12-29T11:00:00-05:00",3],
+    ["2026-12-29T14:00:00-05:00",3],
+    ["2026-12-29T17:00:00-05:00",3],
+    ["2026-12-29T21:00:00-05:00",4],
+    ["2026-12-30T08:00:00-05:00",11],
+  ]) {
     const batch={...lease,now,cursors};
     for(const job of plan(batch)) {
-      assert.equal(Date.parse(job.end)-Date.parse(job.start),12*3600000);
+      assert.equal(Date.parse(job.end)-Date.parse(job.start),hours*3600000);
       assert.equal(Date.parse(job.end), Date.parse(now)-60000);
       if (cursors[job.key]) assert.equal(job.start,cursors[job.key].start);
     }

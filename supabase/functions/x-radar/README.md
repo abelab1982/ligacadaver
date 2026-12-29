@@ -29,7 +29,7 @@ where not enabled and endpoint is null;
 ```
 
 4. En la consola de X usar un proyecto dedicado con acceso a búsqueda reciente, limitar el gasto a USD 20 y desactivar la recarga automática. Guardar el Bearer Token únicamente en los secretos de Supabase Edge Functions con el nombre X_BEARER_TOKEN. Nunca colocarlo en variables VITE, migraciones, incidencias o registros.
-5. Con la cuenta administradora abrir /admin/radar y activar el piloto. Comprobar el contador y la hora después de la siguiente ejecución (8 a. m. y 8 p. m. de Lima, 13:00 y 01:00 UTC). Pausar desde el mismo panel. Una tanda en curso puede terminar al pausar.
+5. Aplicar la migración x_radar_five_daily para actualizar el horario de la tarea existente. Con la cuenta administradora abrir /admin/radar y activar el piloto. Comprobar el contador y la hora después de la siguiente ejecución. Las búsquedas se ejecutan todos los días a las 08:00, 11:00, 14:00, 17:00 y 21:00 de Lima (13:00, 16:00, 19:00, 22:00 y 02:00 UTC del día siguiente para la última). Pausar desde el mismo panel. Una tanda en curso puede terminar al pausar.
 
 ## Operación
 
