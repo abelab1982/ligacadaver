@@ -40,7 +40,7 @@ export default function MarketRanking({club}: {club: string}) {
   }
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
-      <div><h2 className="text-xl font-bold">Aciertos del mercado</h2>
+      <div><h2 className="text-xl font-bold">Resultados por periodista</h2>
         <p className="text-xs text-muted-foreground">Corte al {reviewedThrough} · Hora de Lima</p></div>
       <select className="rounded-xl py-3 px-2 max-w-full bg-muted text-sm" aria-label="Filtrar ranking por equipo"
         value={club} onChange={e => choose(e.target.value)}>

@@ -52,7 +52,7 @@
 }
 .my-club span { max-width:135px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .my-club img { width:22px; height:22px; object-fit:contain; }
-.mobile-menu { width:44px; margin-right:-10px; flex:none; }
+.mobile-menu { width:38px; margin-right:0; flex:none; }
 .market-header dialog {
   color: inherit; width:min(430px,94vw); max-height:80dvh; border-radius:16px;
   margin:auto; background:#131b28; border:1px solid #293344;
@@ -155,7 +155,7 @@
 .market-filters,.directory-heading,.club-title,.club-more,.market-club li,.announced-toggle,.market-club small {
   display:flex; align-items:center; justify-content:space-between; gap:8px;
 }
-.market-filters { margin:14px 0 12px; }
+.market-filters { margin:14px 0 4px; }
 .market-filters label.panel { min-width:0; height:44px; border-radius:10px; color:#a6b4c9; }
 .market-filters input { height:100%; color:white; }
 .market-filters input::placeholder { color:#a6b4c9; font-size:14px; }
@@ -191,7 +191,7 @@
 .club-more { min-height:44px; font-size:13px; font-weight:700; color:#dde6f7; }
 .market-rail { display:grid; gap:18px; align-content:start; font-size:14px; }
 .market-rail .panel { padding:20px; }
-.market-rail svg:not(.text-muted-foreground),.radar-view { --primary:197 94% 68%; }
+.radar-view { --primary:197 94% 68%; }
 .market-rail svg:not(.text-muted-foreground) { color:var(--x); }
 .market-rail p,.move-detail>p,.profile-heading p { color:#cdd7e6; }
 .market-rail b { font-size:27px; color:white; margin-right:4px; }
@@ -267,7 +267,7 @@
 }
 @media(max-width:379px) {
   .season-shell { --gutter:12px; }
-  .market-header .market-wrap { gap:7px; }
+  .market-header .market-wrap { gap:5px; }
   .market-header .brand { font-size:23px; }
   .transfer-hero { background-size:100% auto; }
   .transfer-hero .market-wrap { min-height:39vw; gap:8px; }
@@ -280,7 +280,8 @@
   .profile .market-tabs button { gap:4px; }
   .profile .market-tabs span { font-size:11px; }
   .profile-tools { gap:4px; }
-  .profile-tools>a:first-child { font-size:11px; }
+  .profile-tools>a:first-child { font-size:11px; gap:2px; }
+  .profile-tools button.action { font-size:11px; padding-inline:6px; }
   .market-filters { gap:6px; }
   .announced-toggle { font-size:12px; }
   .market-filters input::placeholder { font-size:12px; }
