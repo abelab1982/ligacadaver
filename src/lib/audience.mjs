@@ -84,3 +84,32 @@ export function summarize(rows,days){
   const total=metric=>Object.values(groups[metric]||{}).reduce((n,v)=>n+v,0);
   return {groups,total};
 }
+
+// Local-only baseline. Send counts, never timestamps, lineups or browser IDs.
+export function activity(store, now, hasClub, entry) {
+  const key = "liga1calc:activity:v1";
+  const day = 86400000;
+  const today = Math.floor((now - 5 * 3600000) / day); // Lima
+  let state;
+  try { state = JSON.parse(store.getItem(key)); } catch { return []; }
+  if (!Number.isSafeInteger(state?.first) || state.first < 0 || state.first > now) {
+    state = { first: now };
+  }
+  const events = [];
+  if (today !== state.day) {
+    state.day = today;
+    state.favorite = false;
+    events.push("daily_browser");
+  }
+  if (hasClub && !state.favorite) {
+    state.favorite = true;
+    events.push("daily_favorite");
+  }
+  const age = Math.floor((now - state.first) / day);
+  if (entry && (age === 1 || age === 7) && !state["return"+age]) {
+    state["return"+age] = true;
+    events.push("return"+age);
+  }
+  try { store.setItem(key,JSON.stringify(state)); } catch { return []; }
+  return events;
+}

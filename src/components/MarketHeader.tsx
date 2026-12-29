@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, useImperativeHandle, type Ref } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Menu, Star, X } from "lucide-react";
 import { clubs, marketPath } from "@/data/market2027.mjs";
@@ -9,7 +9,7 @@ const destinations = [
   ["/goleadores", "Goleadores"], ["/pizarra", "Pizarra"],
 ];
 
-export function MarketHeader({ favorite, save }: { favorite: string; save: (id: string) => void }) {
+export function MarketHeader({ favorite, save, picker }: { picker?: Ref<() => void>; favorite: string; save: (id: string) => void }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [menu, setMenu] = useState(false);
   const { pathname } = useLocation();
@@ -19,6 +19,7 @@ export function MarketHeader({ favorite, save }: { favorite: string; save: (id: 
     setMenu(showMenu);
     dialog.current?.showModal();
   }
+  useImperativeHandle(picker, () => () => open(false), []);
   const links = destinations.map(([path, label]) => (
     <Link key={path} to={path} onClick={close}
       aria-current={path === (pathname === "/pizarra" ? "/pizarra" : pathname.startsWith("/2027/radar") ? "/2027/radar" : "/") ? "page" : undefined}>
@@ -50,8 +51,10 @@ export function MarketHeader({ favorite, save }: { favorite: string; save: (id: 
           <button aria-label="Cerrar" onClick={close} className="p-3"><X size={20}/></button>
         </div>
         {menu ? <nav>{links}<button onClick={() => setMenu(false)}>Elegir mi equipo</button></nav> :
-          <div className="team-picker">{clubs.map(c => <button key={c.id}
-            aria-pressed={c.id === favorite} onClick={() => {save(c.id); close();}}>
+          <div className="team-picker">
+            {selected && <button onClick={() => {save(""); close();}} className="text-primary text-sm">Quitar de Mi equipo</button>}
+            {clubs.map(c => <button key={c.id}
+            aria-pressed={c.id === favorite} onClick={() => {if(c.id!==favorite)save(c.id); close();}}>
             <img src={getTeamLogo(c.id)} alt=""/>{c.name}
           </button>)}</div>}
       </div>

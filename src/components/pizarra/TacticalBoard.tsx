@@ -40,7 +40,9 @@ import { elevens } from "./elevens";
 import { imageFile } from "./lineup";
 import { Pitch, type Tool } from "./Pitch";
 
-const key = "pizarra-state";
+import { boardKey, loadTeamDraft } from "./teamDraft";
+import { useNavigate } from "react-router-dom";
+import { measure } from "@/lib/measurement";
 const colors = ["#f32249", "#ffffff", "#67c9ff", "#2341ad", "#ffbc28", "#262337", "#ff93be"];
 const inks = ["#ffed62", "#ffffff", "#ff5165", "#62e5ff"];
 const names = ["Rojo", "Blanco", "Celeste", "Azul", "Amarillo", "Negro", "Rosado"];
@@ -48,16 +50,17 @@ const teams = [...clubs, ...initialTeams.filter((t) => !clubs.some((c) => c.id =
 const teamColor = (id: string) =>
   initialTeams.find((t) => t.id === id)?.primaryColor || { man: "#153f96", usm: "#ffffff" }[id] || colors[0];
 const logo = (id: string) => (id ? <img alt="" src={getTeamLogo(id) || undefined} /> : <Shield size={22} />);
-function load() {
+function load(id: string) {
   try {
-    const stored = localStorage.getItem(key);
+    const stored = localStorage.getItem(boardKey(id));
+    if (id) return loadTeamDraft(id, stored);
     if (stored) return restore(stored);
     const favorite = localStorage.getItem("liga1calc:favorite");
     if (favorite && Object.hasOwn(elevens, favorite)) return fromMatch(favorite, elevens[favorite]);
   } catch {
     /* The board also works without browser storage. */
   }
-  return fresh();
+  return id ? loadTeamDraft(id, null) : fresh();
 }
 function Diagram({ name }: { name: string }) {
   return (
@@ -124,8 +127,9 @@ function IconButton({
 }
 type Panel = "bank" | "team" | "shape" | "edit" | "reset" | "export" | "color" | null;
 const poses = ["Mover jugadores", "Dibujar flechas", "Dibujar a mano"];
-export function TacticalBoard() {
-  const [b, set] = useState(load);
+export function TacticalBoard({ draftId = "" }: { draftId?: string }) {
+  const [b, set] = useState(() => load(draftId));
+  const navigate = useNavigate();
   const [past, history] = useState<Board[]>([]);
   const [future, forward] = useState<Board[]>([]);
   const [tool, mode] = useState<Tool>("move");
@@ -148,12 +152,12 @@ export function TacticalBoard() {
   const field = useRef<SVGSVGElement>(null);
   useEffect(() => {
     try {
-      localStorage.setItem(key, JSON.stringify(b));
+      localStorage.setItem(boardKey(draftId), JSON.stringify(b));
       save(true);
     } catch {
       save(false);
     }
-  }, [b]);
+  }, [b, draftId]);
   const team = teams.find((t) => t.id === b.team);
   const teamName = team?.name || "Mi once ideal";
   const base = elevens[b.team];
@@ -206,6 +210,11 @@ export function TacticalBoard() {
   }
   function changeTeam(id: string) {
     choose(null);
+    if (draftId) {
+      close();
+      if (id !== b.team) navigate("/pizarra?club=" + (id || "free"));
+      return;
+    }
     if (id !== b.team || (!useBase && b.source) || (id && useBase && !b.source))
       commit(useBase && elevens[id] ? fromMatch(id, elevens[id]) : fresh(b.formation, id));
     else close();
@@ -235,6 +244,7 @@ export function TacticalBoard() {
     link.href = preview;
     link.download = file.name;
     link.click();
+    measure("board_download");
   }
   function scheme(name: string) {
     return (
@@ -371,7 +381,7 @@ export function TacticalBoard() {
           <ExternalLink size={14} />
         </a>
       ) : (
-        <button onClick={() => commit(fromMatch(b.team, base))}>
+        <button onClick={() => commit(draftId ? loadTeamDraft(b.team, null) : fromMatch(b.team, base))}>
           Usar once de 2026 <ChevronRight size={15} />
         </button>
       )}
@@ -517,20 +527,29 @@ export function TacticalBoard() {
         >
           {panel === "team" && (
             <>
-              <div className="tb-tabs">
-                <button aria-pressed={useBase} onClick={() => baseMode(true)}>
-                  Once de 2026
-                </button>
-                <button aria-pressed={!useBase} onClick={() => baseMode(false)}>
-                  Desde cero
-                </button>
-              </div>
-              <p className="tb-note">
-                {useBase
-                  ? "Titulares de un partido de 2026 con posiciones sugeridas. Prueba las altas de 2027 tocando una camiseta."
-                  : "Empieza con los colores del club y pon tú los nombres."}{" "}
-                Puedes deshacer el cambio.
-              </p>
+              {draftId ? (
+                <p className="tb-note">
+                  Cada equipo tiene su propio borrador. Al cambiar, retomas el último once guardado. Usa
+                  Reiniciar para empezar de cero.
+                </p>
+              ) : (
+                <>
+                  <div className="tb-tabs">
+                    <button aria-pressed={useBase} onClick={() => baseMode(true)}>
+                      Once de 2026
+                    </button>
+                    <button aria-pressed={!useBase} onClick={() => baseMode(false)}>
+                      Desde cero
+                    </button>
+                  </div>
+                  <p className="tb-note">
+                    {useBase
+                      ? "Titulares de un partido de 2026 con posiciones sugeridas. Prueba las altas de 2027 tocando una camiseta."
+                      : "Empieza con los colores del club y pon tú los nombres."}{" "}
+                    Puedes deshacer el cambio.
+                  </p>
+                </>
+              )}
               <label className="tb-search">
                 <Search size={18} />
                 <input placeholder="Buscar equipo" value={query} onChange={(e) => search(e.target.value)} />
@@ -685,12 +704,17 @@ export function TacticalBoard() {
               >
                 Pasar a todos a la banca y borrar dibujos
               </button>
+              {draftId && base && (
+                <button className="tb-secondary" onClick={() => commit(loadTeamDraft(b.team, null))}>
+                  Volver al once de referencia
+                </button>
+              )}
               <button
                 className="tb-primary"
                 onClick={() => {
                   mode("move");
                   category("starters");
-                  commit(fresh());
+                  commit(fresh("4-3-3", draftId ? b.team : ""));
                 }}
               >
                 Empezar de cero
@@ -721,6 +745,7 @@ export function TacticalBoard() {
                   onClick={async () => {
                     try {
                       await navigator.share({ files: [file], title: teamName });
+                      measure("board_share");
                     } catch (e) {
                       if ((e as Error).name !== "AbortError")
                         warn("No se pudo compartir. Puedes descargar la imagen.");

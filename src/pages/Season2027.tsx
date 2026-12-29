@@ -1,9 +1,9 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowDownLeft, ArrowUpRight, CircleCheck, ChevronRight, MessageSquareMore, Newspaper, Radar, Search, Star } from "lucide-react";
 import { MarketCard } from "@/components/MarketCard";
 import { MarketHeader } from "@/components/MarketHeader";
-import { MarketRail, RadarNews } from "@/components/MarketRail";
+import { MarketRail } from "@/components/MarketRail";
 import { Seo } from "@/components/Seo";
 import { clubs, categories, cutoff, describe, filterClubs, marketPath, statusOf } from "@/data/market2027.mjs";
 import { clubSource } from "@/data/xPosts2027.mjs";
@@ -16,6 +16,7 @@ import { ShareMarket } from "@/components/ShareMarket";
 import { measure } from "@/lib/measurement";
 import { radarPath } from "@/lib/audience.mjs";
 import "./Season2027.css";
+import { Latest, TeamHero } from "@/components/MarketHome";
 
 type Club = typeof clubs[number];
 type Category = keyof typeof categories;
@@ -176,7 +177,8 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
   </>;
 }
 
-function Directory({ favorite }: { favorite: string }) {
+function Directory({ favorite, choose }: { favorite: string; choose: () => void }) {
+  const selected = clubs.find(c=>c.id===favorite);
   const { active, query, announced, suffix, update } = useMarketView();
   const counts = sections.map(k => filterClubs(query, announced && k !== "voceados", k).reduce((n,c) => n + c.moves.length, 0));
   const visible = filterClubs(query, announced, active);
@@ -194,18 +196,19 @@ function Directory({ favorite }: { favorite: string }) {
   const label = total === 1 ? { altas: "alta", bajas: "baja", voceados: "vínculo" }[active] :
     active === "voceados" ? "vínculos" : categories[active].toLowerCase();
   return <>
-    <section className="transfer-hero">
+    {selected ? <TeamHero club={selected} style={tint(selected)} choose={choose}/> : <section className="transfer-hero">
       <div className="market-wrap">
         <p className="kicker">Liga 1 Perú &nbsp; / &nbsp; 2027</p>
         <h1>Mercado <span>de pases</span></h1>
         <p>{clubs.length} clubes · Corte al {cutoff}</p>
       </div>
-    </section>
+    </section>}
     <div className="market-wrap">
+    <Latest key={favorite} club={selected}/>
     {ready && <Simulator season={season} favorite={favorite} />}
     <div className="market-layout">
     <section className="directory">
-    <RadarNews/>
+    {selected && <div className="league-label"><h2>Mercado de pases 2027</h2><span>{clubs.length} clubes · Corte al {cutoff}</span></div>}
     <MarketTabs counts={counts} />
     <div className="market-filters">
       <label className="panel flex items-center gap-2 px-3 flex-auto">
@@ -253,7 +256,7 @@ function Directory({ favorite }: { favorite: string }) {
       ))}
     </div>
     </section>
-    <MarketRail/>
+    <MarketRail favorite={selected?.id}/>
     </div>
     </div>
   </>;
@@ -265,6 +268,7 @@ export default function Season2027() {
   const {pathname}=useLocation();
   const showX = pathname.startsWith("/2027/radar");
   const { active, announced } = useMarketView();
+  const picker=useRef<() => void>(null);
   const [favorite, setFavorite] = useState(readFavorite);
   const [warning, setWarning] = useState("");
   const club = clubs.find(c => c.slug === slug);
@@ -283,10 +287,10 @@ export default function Season2027() {
   }
   return <div key={showX ? "x" : route.path} className="season-shell h-full overflow-y-auto custom-scrollbar">
     <Seo title={route.title} description={route.description} path={route.path} />
-    <MarketHeader favorite={favorite} save={toggle}/>
+    <MarketHeader picker={picker} favorite={favorite} save={toggle}/>
     <main className={"market pb-16 " + (club ? "market-wrap profile-wrap" : showX ? "market-wrap radar-view pt-4" : "")}>
       {warning && <p role="alert">{warning}</p>}
-      {showX ? <XMarket /> : club ? <ClubDetails key={active + String(announced)} club={club} favorite={favorite === club.id} toggle={() => toggle(club.id)} /> : <Directory favorite={favorite} />}
+      {showX ? <XMarket /> : club ? <ClubDetails key={active + String(announced)} club={club} favorite={favorite === club.id} toggle={() => toggle(club.id)} /> : <Directory favorite={favorite} choose={()=>picker.current?.()} />}
       {!showX && !club && <div className="market-wrap flex flex-wrap gap-2 items-center mt-5">
         <ShareMarket key={active+String(announced)} path="/" bucket="market" tab={active} announced={announced} title={categories[active]+" por equipo · Liga 1 Perú 2027"} />
       </div>}

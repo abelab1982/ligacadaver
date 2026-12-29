@@ -37,10 +37,13 @@ function Bars({title,data={},secondary}:{title:string;data?:Record<string,number
 function Metrics({report,days}:{report:Report;days:number}){
   const {groups,total}=summarize(report.rows,days);
   const actions=[
+    ["news_open","Aperturas de novedades"],["squad_open","Consultas del plantel provisional"],
+    ["board_share","Onces compartidos"],["board_download","Descargas de onces solicitadas"],
     ["share_whatsapp","Clics en WhatsApp"],["share_copy","Enlaces copiados"],["share_native","Acciones de compartir completadas"],
     ["search_match","Búsquedas con resultados"],["search_empty","Búsquedas sin resultados"],
     ["announced","Filtro de anuncios activado"],["source_open","Clics en fuentes"],["post_open","Mensajes de X solicitados"]
   ];
+  const interactions=actions.reduce((sum,[id])=>sum+total(id),0)+total("save_club")+total("tab");
   const daily=Array.from({length:days},(_,i)=>report.rows.filter(r=>r.metric==="entry"&&r.ago===days-1-i).reduce((s,r)=>s+r.n,0));
   const date=(ago:number)=>new Date(Date.parse(report.today+"T12:00:00Z")-ago*86400000).toLocaleDateString("es-PE",{day:"numeric",month:"short",timeZone:"UTC"});
   return <>
@@ -51,6 +54,18 @@ function Metrics({report,days}:{report:Report;days:number}){
         <p className="text-xs text-muted-foreground mt-1">{title}</p></div>)}
     </div>
     {!report.rows.length&&<p role="status" className="text-sm">La medición empieza con las primeras visitas públicas. Los datos anteriores no están incluidos.</p>}
+    <section className={card}>
+      <h2 className="font-bold mb-3">Mi equipo y retorno</h2>
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+        {[
+          ["Con equipo guardado",total("daily_browser")?(100*total("daily_favorite")/total("daily_browser")).toFixed(1)+"%":"—"],
+          ["Regresos entre 24 y 48 h",fmt(total("return1"))],
+          ["Regresos entre 7 y 8 días",fmt(total("return7"))],
+          ["Acciones por entrada",total("entry")?(interactions/total("entry")).toFixed(2):"—"],
+        ].map(([label,value])=><div key={label}><b className="text-xl">{value}</b><p className="text-xs text-muted-foreground">{label}</p></div>)}
+      </div>
+      <p className="mt-3 text-xs text-muted-foreground">El porcentaje usa la suma de navegadores activos por día en Lima. Cada navegador cuenta una vez por día si tuvo equipo guardado. Los regresos se cuentan una vez por intervalo desde la primera visita medida en ese navegador. Borrar los datos locales reinicia el conteo.</p>
+    </section>
     <section className={card}>
       <h2 className="font-bold">Entradas por día</h2>
       <div className="flex gap-1 h-28 mt-3 items-end">

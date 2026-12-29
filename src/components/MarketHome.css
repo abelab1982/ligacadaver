@@ -1,0 +1,426 @@
+.fan-hero {
+  background:
+    linear-gradient(90deg, #101928 10%, #111a2bb8),
+    url("/market/wide.webp") right center/cover;
+  background:
+    radial-gradient(
+      ellipse at 10% 10%,
+      color-mix(in srgb, var(--club-color) 28%, transparent),
+      transparent 64%
+    ),
+    linear-gradient(90deg, #101928 15%, #101928da 64%, #101928aa),
+    url("/market/wide.webp") right center/cover;
+  border-bottom: 1px solid #ffffff14;
+}
+.fan-hero > .market-wrap {
+  display: grid;
+  gap: 14px;
+  padding-block: 16px;
+}
+.fan-name,
+.fan-tools,
+.fan-counts a,
+.fan-actions > *,
+.fan-games,
+.fan-meta,
+.fan-credit,
+.fan-top,
+.fan-more,
+.fan-new,
+.fan-radar,
+.league-label,
+.fan-dialog header,
+.fan-roster > :is(a, div),
+.fan-detail a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.fan-name {
+  gap: 15px;
+}
+.fan-name img {
+  width: clamp(60px, 16vw, 96px);
+  height: clamp(60px, 16vw, 96px);
+  object-fit: contain;
+  filter: drop-shadow(0 4px 8px #02081499);
+}
+.fan-tools {
+  color: #f5f8fc;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  gap: 6px;
+}
+.fan-tools svg {
+  color: #ffcd61;
+}
+.fan-tools button {
+  font-size: 12px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 10px;
+  margin: -6px 0 -6px 2px;
+}
+.market .fan-name h1 {
+  font-size: clamp(28px, 8.3vw, 54px);
+  margin-top: 4px;
+  text-wrap: balance;
+}
+.fan-counts,
+.fan-actions {
+  display: grid;
+  gap: 8px;
+}
+.fan-counts {
+  grid-template-columns: repeat(3, 1fr);
+}
+.fan-counts a {
+  justify-content: center;
+  gap: 4px;
+  background: #090f1cca;
+  border: 1px solid #ffffff20;
+  border-radius: 10px;
+  min-height: 46px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.fan-counts b {
+  font-size: 20px;
+  color: var(--movement);
+}
+.fan-counts svg {
+  display: none;
+  color: #b1bdd0;
+}
+.fan-actions {
+  grid-template-columns: 1fr 1.16fr;
+}
+.fan-actions > * {
+  min-height: 44px;
+  padding: 4px;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid #ffffff33;
+  border-radius: 10px;
+  background: #172337;
+}
+.fan-actions a {
+  background: #cd183e;
+  border-color: #ff5070;
+}
+.fan-actions a:hover {
+  background: #b61737;
+}
+.fan-actions button:hover,
+.fan-counts a:hover {
+  background: #273850;
+}
+.fan-games {
+  flex-wrap: wrap;
+  color: #d3deef;
+  font-size: 12px;
+  line-height: 1.55;
+}
+.fan-games span + span {
+  border-left: 1px solid #ffffff44;
+  padding-left: 8px;
+}
+.fan-news {
+  margin-top: 14px;
+}
+.fan-top,
+.league-label {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-bottom: 8px;
+}
+.fan-top h2,
+.league-label h2,
+.fan-dialog h2,
+.fan-roster h3 {
+  font-size: clamp(18px, 2.4vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+.fan-switch {
+  display: flex;
+  padding: 3px;
+  border: 1px solid #293345;
+  background: #121b29;
+  border-radius: 12px;
+}
+.fan-switch button {
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #b7c4d9;
+}
+.fan-switch [aria-pressed="true"] {
+  background: #2b3c57;
+  color: white;
+}
+.fan-more,
+.fan-radar,
+.fan-new {
+  font-size: 13px;
+  font-weight: 700;
+  min-height: 40px;
+  color: #ff8da3;
+}
+.fan-more {
+  margin-left: auto;
+}
+.fan-radar {
+  color: var(--x);
+  width: fit-content;
+  max-width: 100%;
+  margin: 3px 0 -7px;
+}
+.fan-new {
+  color: #5de6bd;
+  margin-bottom: 8px;
+  text-align: left;
+}
+.fan-empty,
+.league-label span {
+  color: #b5c3da;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.fan-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+.fan-story {
+  display: flex;
+  flex-direction: column;
+  text-align: left;
+  min-width: 0;
+  padding: 14px 16px;
+  scroll-snap-align: start;
+}
+.market .fan-story:hover {
+  background: #1a2537;
+  border-color: #425575;
+}
+.fan-meta {
+  width: 100%;
+  font-size: 12px;
+  color: #c3cfe2;
+}
+.fan-meta img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+.fan-meta strong {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  min-width: 0;
+}
+.fan-meta time {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.fan-meta b {
+  border-radius: 6px;
+  padding: 2px 5px;
+  background: #133b35;
+  color: #68ebc1;
+  font-size: 11px;
+}
+.fan-player {
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 10px 0 5px;
+}
+.fan-story p,
+.fan-detail p,
+.fan-roster p {
+  color: #bcc8d9;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.fan-story p {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fan-credit {
+  width: 100%;
+  font-size: 12px;
+  color: #c4d0e4;
+  margin-top: auto;
+  padding-top: 12px;
+}
+.fan-credit b,
+.fan-roster small {
+  color: var(--movement);
+}
+.fan-credit span {
+  border-left: 1px solid #405069;
+  padding-left: 8px;
+}
+.fan-credit svg {
+  margin-left: auto;
+}
+.fan-dialog {
+  color: inherit;
+  background: #121b2a;
+  border: 1px solid #30415c;
+  border-radius: 18px;
+  width: min(94vw, 540px);
+  max-height: 85dvh;
+  overscroll-behavior: contain;
+  margin: auto;
+}
+.fan-dialog::backdrop {
+  background: #02060ecc;
+}
+.fan-dialog > div {
+  padding: 0 18px 12px;
+}
+.fan-dialog header {
+  position: sticky;
+  top: 0;
+  background: #121b2a;
+  justify-content: space-between;
+  padding: 8px 0;
+  border-bottom: 1px solid #2f3c51;
+}
+.fan-dialog header button {
+  padding: 12px;
+}
+.fan-detail,
+.fan-roster {
+  padding: 16px 0 4px;
+  font-size: 14px;
+}
+.fan-detail + .fan-detail {
+  border-top: 1px solid #2f3c51;
+}
+.fan-detail > time {
+  font-size: 12px;
+  display: block;
+  color: #b6c7df;
+  margin-top: 6px;
+}
+.fan-detail > div:last-child {
+  display: flex;
+  gap: 0 16px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.fan-roster a,
+.fan-detail a {
+  min-height: 42px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--x);
+  overflow-wrap: anywhere;
+}
+.fan-roster h4 {
+  margin-top: 20px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.fan-roster p {
+  margin: 5px 0 10px;
+}
+.fan-roster > :is(a, div) {
+  justify-content: space-between;
+  min-height: 40px;
+  border-bottom: 1px solid #263448;
+}
+@media (min-width: 900px) {
+  .fan-hero > .market-wrap {
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 14px 32px;
+    padding-block: 26px;
+  }
+  .fan-name {
+    grid-row: 1/3;
+  }
+  .fan-counts svg {
+    display: block;
+  }
+  .fan-counts a {
+    font-size: 14px;
+    gap: 8px;
+    min-height: 54px;
+  }
+  .fan-counts b {
+    font-size: 24px;
+  }
+  .fan-games {
+    grid-column: 1/-1;
+  }
+  .fan-news {
+    margin-top: 23px;
+  }
+  .fan-top,
+  .league-label {
+    margin-bottom: 14px;
+  }
+}
+@media (max-width: 899px) {
+  .fan-strip {
+    display: flex;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: thin;
+    scrollbar-color: #384760 transparent;
+    gap: 10px;
+    padding: 3px;
+    margin: -3px;
+  }
+  .fan-story {
+    flex: 0 0 min(86%, 360px);
+    padding: 12px 14px;
+  }
+  .fan-story:only-child {
+    flex-basis: 100%;
+  }
+  .fan-hero {
+    background-image:
+      radial-gradient(
+        ellipse at top left,
+        color-mix(in srgb, var(--club-color) 33%, transparent),
+        transparent 70%
+      ),
+      linear-gradient(#111a2bbb, #101827ee), url("/market/compact.webp");
+  }
+}
+@media (max-width: 580px) {
+  .fan-switch {
+    order: 3;
+    width: 100%;
+  }
+  .fan-switch button {
+    flex: 1;
+  }
+}
+@media (max-width: 370px) {
+  .fan-actions > * {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .fan-counts a,
+  .fan-tools {
+    font-size: 10px;
+  }
+  .fan-meta,
+  .fan-credit {
+    font-size: 11px;
+  }
+}
