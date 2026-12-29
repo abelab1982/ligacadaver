@@ -50,7 +50,7 @@ export function MarketCard({ club, category, announced }: Props) {
         ctx.fillRect(35,top,1010,116);
         text(m.player,59,top+49,39,565);
         text((category==="voceados" ? (m.outgoing ? "Posible salida" : "Posible llegada")+" · " : "")+
-          "Fuente "+m.source.label,59,top+92,29,955,"#bfcbdb");
+          (m.officialPost ? "X oficial · "+m.officialPost.label : "Fuente "+m.source.label),59,top+92,29,955,"#bfcbdb");
         ctx.textAlign = "right";
         text(statusOf(category,m),1015,top+49,32,366,category==="voceados" ? color : "#dde6f7");
         ctx.textAlign = "left";

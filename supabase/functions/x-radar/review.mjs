@@ -1,14 +1,6 @@
 // Only mapped IDs from the authenticated API are trusted. No post text in storage.
-export const extra = {
-  gar:"CD_Garcilaso", cus:"CuscoFC_2009", adt:"ADTarma1929", gra:"Grau_Oficial",
-  aas:"alianzasullana_", usm:"Club_USMP", man:"camannucci", shu:"clubshuancayo",
-  cha:"clubchankascyc", moq:"cdmoquegua", jpi:"clubjuanpablo2", com:"ClubCUoficial"
-};
-export const official = {
-  uni:"Universitario", ali:"ClubALoficial", mel:"MelgarOficial", cri:"ClubSCristal",
-  cie:"Club_Cienciano", sba:"sportboys",
-  ...Object.fromEntries(Object.entries(extra).filter(([key])=>["gar","cus","adt","gra","aas","usm"].includes(key)))
-};
+import { ownerOf } from "./channels.mjs";
+export { extra, official } from "./channels.mjs";
 export const names = {
   ali:["alianza lima"], uni:["universitario de deportes","universitario"], mel:["fbc melgar","melgar"],
   cri:["sporting cristal"], cie:["cienciano"], sba:["sport boys"], gar:["deportivo garcilaso"],
@@ -63,7 +55,7 @@ export function inspect(post, handle, roster, reporters) {
       /\b(femenin\w*|futsal|reserva[s]?|juvenil|sub \d+|tecnico|entrenador|dt|rumor|posible|podria|seria|si|segun|via|recuerdo|historia|aniversario|sponsor|auspiciador|lesion|partido|gol|cumpleanos|renov\w*|renueva|sigue|regresaria|retro)\b/.test(s))
     return hold("contexto_ambiguo",base);
   const teams=Object.keys(names).filter(k=>names[k].some(n=>has(s,n)));
-  const owner=Object.keys(official).find(k=>official[k]===handle);
+  const owner=ownerOf(handle);
   if (teams.length>1 || (owner && teams.length && !teams.includes(owner))) return hold("varios_clubes",base);
   const club=owner || teams[0];
   const players=roster.filter(n=>has(s,clean(n)));

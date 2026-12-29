@@ -1,15 +1,25 @@
 # Piloto de fichajes 2027
 
-El catálogo incluye 18 cuentas de clubes y 26 fuentes de prensa y comunidad. La quinta búsqueda cubre seis periodistas con términos de fútbol peruano. Se conservan las cuatro consultas anteriores y sus cursores. Con la reserva completa se piden hasta 56 publicaciones y quedan al menos cuatro unidades para identificar autores. Las citas y referencias externas quedan fuera de la puntuación automática.
+El catálogo incluye 18 cuentas de clubes y 26 fuentes de prensa y comunidad. La quinta búsqueda cubre seis periodistas con términos de fútbol peruano. El grupo clubs2 usa la cuenta de Comerciantes Unidos vinculada desde su web. Solo hereda la marca de tiempo de clubs1 si no había una página pendiente. Con la reserva completa se piden hasta 56 publicaciones y quedan al menos cuatro unidades para identificar autores. Las citas y referencias externas quedan fuera de la puntuación automática.
 
 Aplicar la migración radar_source_trails después de cargar el catálogo. En /admin/radar el editor puede registrar la fuente original y el hilo de Transfermarkt. No se consulta ni se procesa el sitio automáticamente. Los enlaces de X se comparan por ID, jugador y club. Los avisos privados no son anuncios oficiales.
 
 El piloto arranca en pausa y consume como máximo 4 000 unidades de lectura estimadas durante toda su vida, sin reinicios mensuales. La tarifa de referencia es de USD 0.005 por publicación y USD 0.01 por consulta de autor. Se reservan hasta 60 unidades por tanda entre ambos conceptos. Revisar la [tarifa de X](https://docs.x.com/x-api/getting-started/pricing) antes de activar. El saldo de X prevalece sobre la estimación.
 
+## Cuentas de clubes
+
+El directorio público, el revisor y el recolector usan channels.mjs. Las cuentas permitidas en official pueden respaldar movimientos de su propio club. En observación quedan Los Chankas, Juan Pablo II y Deportivo Moquegua. Verificar identidad institucional antes de habilitarlas. Mantener el filtro de autor, los descartes por ambigüedad y la revisión previa a publicación.
+
+Referencias para las nuevas cuentas
+
+- Comerciantes Unidos — [enlace de X del club](https://clubcomerciantesunidos.com/), @cu_cutervo.
+- Sport Huancayo — [comunicado reproducido por Andina](https://andina.pe/agencia/noticia-no-se-mueve-casa-rojo-matador-ratifico-su-localia-el-estadio-ipd-huancayo-1098069.aspx), @clubshuancayo.
+- Mannucci — [anuncio reproducido por Ovación](https://ovacion.pe/noticias/liga-2/mannucci-anuncio-llegada-atacante-argentino-federico-andrada), @camannucci.
+
 ## Despliegue
 
 1. Comprobar el proyecto que usa Vercel mediante VITE_SUPABASE_URL. Hay una referencia histórica distinta en config.toml. Seleccionar explícitamente el proyecto correcto para cada despliegue.
-2. Aplicar en orden las migraciones x_radar_pilot, x_radar_twice_daily, market_automation_private y market_review_pool. Habilitar pg_cron y pg_net. Revisar y aplicar con el propietario el SQL que genera `node scripts/marketSeed.mjs` para inicializar el catálogo privado una vez. Desplegar la función x-radar con index.ts, search.mjs y review.mjs. La autenticación se realiza con un ticket de un solo uso validado en la base de datos.
+2. Aplicar en orden las migraciones x_radar_pilot, x_radar_twice_daily, market_automation_private y market_review_pool. Habilitar pg_cron y pg_net. Revisar y aplicar con el propietario el SQL que genera `node scripts/marketSeed.mjs` para inicializar el catálogo privado una vez. Desplegar la función x-radar con index.ts, search.mjs, channels.mjs y review.mjs. La autenticación se realiza con un ticket de un solo uso validado en la base de datos.
 3. Para una instalación nueva, el propietario de la base de datos define una sola vez el destino correcto mientras el piloto está detenido. Reemplazar PROJECT_REF por el identificador verificado.
 
 ```sql

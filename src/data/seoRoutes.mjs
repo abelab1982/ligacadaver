@@ -83,7 +83,7 @@ const marketSections = clubs.map(club => ({
 }));
 
 // Change only when the page content changes materially, never on a routine build.
-const marketRevision = "2026-12-28";
+const marketRevision = "2026-12-29";
 const market = {
   lastmod: marketRevision,
   path: "/2027",
@@ -100,7 +100,7 @@ function clubRoute(club, index) {
   const groups = Object.entries(categories).map(([key, label]) => ({
     key, label,
     entries: club[key].map(m => ({
-      player: m.player, detail: describe(key, m), status: statusOf(key, m), source: m.source,
+      player: m.player, detail: describe(key, m), status: statusOf(key, m), source: m.source, officialPost: m.officialPost,
     })),
   }));
   const paragraphs = groups.flatMap(({ label, entries }) => entries.map(m =>
@@ -134,9 +134,9 @@ export const staticRoutes = [
     sections:posts.map(p=>({heading:p.player,paragraphs:[p.author+" · "+p.context]})),priority:"0.9",changefreq:"daily",
   },
   {
-    path:"/2027/radar/fuentes",lastmod:"2026-12-28",title:"Periodistas y cuentas de la Liga 1 por equipo | Liga 1 Calc",
-    heading:"Fuentes por equipo",intro:"Quién cubre el mercado de pases de Universitario, Alianza Lima, Sporting Cristal, Melgar, Cienciano y Sport Boys.",
-    description:"Encuentra periodistas y cuentas oficiales para seguir los fichajes de seis clubes del fútbol peruano en X.",
+    path:"/2027/radar/fuentes",lastmod:"2026-12-29",title:"Periodistas y cuentas de la Liga 1 por equipo | Liga 1 Calc",
+    heading:"Fuentes por equipo",intro:"Cuentas oficiales de los clubes en X y periodistas que cubren el mercado de pases de la Liga 1.",
+    description:"Encuentra periodistas y cuentas oficiales para seguir los fichajes del fútbol peruano en X.",
     sections:[{heading:"Fuentes internacionales en evaluación",paragraphs:regional.map(s=>s.name+" · @"+s.handle)},...clubs.filter(c=>radar[c.id]).map(c=>({heading:c.name,link:marketPath(c),paragraphs:radar[c.id].map(a=>a.name+" · @"+a.handle+" · "+a.reason)}))],
     priority:"0.7",changefreq:"weekly",
   },

@@ -6,6 +6,7 @@ import { MarketHeader } from "@/components/MarketHeader";
 import { MarketRail, RadarNews } from "@/components/MarketRail";
 import { Seo } from "@/components/Seo";
 import { clubs, categories, cutoff, describe, filterClubs, marketPath, statusOf } from "@/data/market2027.mjs";
+import { clubSource } from "@/data/xPosts2027.mjs";
 import { findRoute } from "@/data/seoRoutes.mjs";
 import { getTeamLogo } from "@/data/teamLogos";
 import { season, ready } from "@/data/season2027.mjs";
@@ -81,6 +82,7 @@ function Crest({ club }: { club: Club }) {
 function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean; toggle: () => void }) {
   const { active, announced, suffix } = useMarketView();
   const route = findRoute(marketPath(club));
+  const account = clubSource(club.id);
   const rumors = active === "voceados";
   const entries = [...club[active]].filter(m => !announced || m.announced);
   if (!rumors) entries.sort((a,b) => Number(b.announced) - Number(a.announced));
@@ -96,6 +98,11 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
           <div className="min-w-0 flex-1">
             <h1><span className="sr-only">Fichajes de </span>{club.name}<span className="sr-only"> 2027</span></h1>
             <p className="text-sm mt-1">Corte al {cutoff}</p>
+            {account && <a className="inline-flex items-center gap-1 text-sm text-sky-300 font-semibold py-1 break-all"
+              aria-label={"X oficial de "+club.name+" @"+account.handle}
+              href={account.profile} target="_blank" rel="noopener noreferrer" onClick={() => measure("source_open")}>
+              @{account.handle} <ArrowUpRight size={14}/>
+            </a>}
           </div>
           <button className="save-team" aria-pressed={favorite} onClick={toggle}
             aria-label={favorite ? "Quitar de Mi equipo" : "Guardar como Mi equipo"}>
@@ -130,9 +137,13 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
                 </span>
               </div>
               <p className="text-sm mt-2">{rumors ? m.note : describe(active,m)}</p>
+              {m.officialPost && <a href={m.officialPost.url} className="text-sky-300" target="_blank" rel="noopener noreferrer"
+                onClick={() => measure("source_open")} aria-label={"Anuncio oficial de "+club.name+" sobre "+m.player}>
+                <CircleCheck size={16}/> X oficial · {m.officialPost.label} <ArrowUpRight className="ml-auto" size={17}/>
+              </a>}
               <a href={m.source.url} onClick={() => measure("source_open")} target="_blank" rel="noopener noreferrer"
                 aria-label={"Fuente de " + m.player + " en " + m.source.label}>
-                <span className="text-muted-foreground">Fuente</span> {m.source.label}<ArrowUpRight className="ml-auto" size={17}/>
+                <span className="text-muted-foreground">{m.officialPost ? "Ver nota" : "Fuente"}</span> {m.source.label}<ArrowUpRight className="ml-auto" size={17}/>
               </a>
               <MovePosts key={active + m.player} player={m.player} club={club.id} category={active} />
             </li>)}
@@ -280,7 +291,7 @@ export default function Season2027() {
         <ShareMarket key={active+String(announced)} path="/" bucket="market" tab={active} announced={announced} title={categories[active]+" por equipo · Liga 1 Perú 2027"} />
       </div>}
       {!showX && <aside className="market-wrap mt-5 text-sm text-muted-foreground leading-relaxed">
-        <p><strong className="text-foreground">Anunciado</strong> indica que la fuente recoge un anuncio del club.
+        <p><strong className="text-foreground">Anunciado</strong> indica que hay un comunicado del club, publicado en su cuenta oficial de X o recogido por otra fuente.
           <strong className="text-foreground"> Reportado</strong> indica que lo publicó la prensa y aún no verificamos el anuncio.</p>
         <p className="mt-2">El mercado incluye préstamos y retornos. La lista de clubes es de seguimiento y no acredita su participación ni la inscripción de los jugadores.</p>
         <Link to="/historico/2026" className="action mt-5">Ver histórico 2026 <ChevronRight size={16} /></Link>

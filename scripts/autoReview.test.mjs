@@ -131,3 +131,17 @@ test("OpenRouter uses the dedicated credential, structured output and a private,
     assert.doesNotMatch(JSON.stringify(failure),/mock|private response/);
   }
 });
+
+test("club announcements cannot be made by fan accounts, unverified channels or quoted posts",()=>{
+  for(const [id,handle] of Object.entries(official)){
+    const result=check("Bienvenido, Pedro Gallese 2027",handle);
+    assert.equal(result.kind,"arrival",handle);
+    assert.equal(result.club,id);
+    assert.equal(check("Pedro Gallese no continuará en el club",handle).kind,"departure");
+    assert.equal(check("Gracias, Pedro Gallese",handle).kind,"hold");
+    assert.equal(check("Bienvenido Pedro Gallese 2027 https://x.com/test/status/123",handle).kind,"hold");
+  }
+  for(const h of ["ClubCUoficial","clubchankascyc","cdmoquegua","clubjuanpablo2","clubshuancayo_","PortalRosado"]){
+    assert.equal(check("Bienvenido, Pedro Gallese 2027",h).kind,"hold");
+  }
+});

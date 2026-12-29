@@ -28,13 +28,14 @@ test("author, team, and player filters respect the destination of each rumor", (
   assert.deepEqual(forMove("uni", "altas", "Jhonny Vidales").map(p => p.official), [true, false, true]);
 });
 
-test("radar covers all six teams with an official account and deduplicated independent sources", () => {
-  assert.deepEqual(radarTeams, ["uni", "ali", "mel", "cri", "cie", "sba"]);
+test("radar covers all approved club channels with an official account and deduplicated independent sources", () => {
+  const original = ["uni", "ali", "mel", "cri", "cie", "sba"];
+  assert.deepEqual(new Set(radarTeams),new Set([...original,"gar","cus","adt","gra","aas","usm","man","shu","com"]));
   const all = new Set();
   for (const id of radarTeams) {
     const list = radar[id];
     const teamPosts = selectPosts(id);
-    assert.ok(teamPosts.length > 0);
+    if (original.includes(id)) assert.ok(teamPosts.length > 0);
     assert.equal(list.filter(source => source.type === "Club").length, 1);
     assert.equal(new Set(list.map(s => s.handle.toLowerCase())).size, list.length);
     for (const source of list) {
@@ -42,7 +43,8 @@ test("radar covers all six teams with an official account and deduplicated indep
       assert.match(source.profile, /^https:\/\/x\.com\/\w+$/);
       if (source.evidence) assert.equal(new URL(source.evidence).protocol, "https:");
       if (source.type === "Club") {
-        assert.ok(teamPosts.some(p => p.official && p.handle === source.handle));
+        if (original.includes(id)) assert.ok(teamPosts.some(p => p.official && p.handle === source.handle));
+        assert.equal(list[0],source);
       } else all.add(source.handle.toLowerCase());
     }
   }
@@ -58,4 +60,20 @@ test("cross-club sources return only posts relevant to the selected club", () =>
   assert.ok(selectPosts("cri", "Denilson_Jarde").some(p => p.player === "Alec Deneumostier"));
   assert.equal(selectPosts("cie", "Club_Cienciano").length, 2);
   assert.ok(selectPosts().every((p,i,list) => !i || p.date <= list[i-1].date));
+});
+
+test("official evidence must come from the club on that side of the move", () => {
+  const moves = (id,category,name) => clubs.find(c => c.id === id)[category].find(m => m.player===name);
+  const arrival = moves("mel","altas","Piero Magallanes");
+  assert.equal(arrival.announced,true);
+  assert.equal(arrival.officialPost.url,"https://x.com/MelgarOficial/status/2129253270954623015");
+  assert.equal(moves("shu","bajas","Piero Magallanes").officialPost,undefined);
+  assert.equal(moves("uni","altas","Jhonny Vidales").officialPost.label,"@Universitario");
+  assert.equal(moves("mel","bajas","Jhonny Vidales").officialPost.label,"@MelgarOficial");
+  assert.equal(moves("ali","voceados","André Carrillo").officialPost,undefined);
+  for (const p of posts.filter(p=>p.official)) {
+    const matching = Object.entries(p.clubs).filter(([id,category]) =>
+      moves(id,category,p.player)?.officialPost?.url === p.url);
+    assert.equal(matching.length,1);
+  }
 });

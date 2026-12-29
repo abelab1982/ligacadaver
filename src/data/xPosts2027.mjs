@@ -1,6 +1,7 @@
 // Hand-picked public links cited by the articles below. Store no post body.
 // A report is linked only to the relevant club, player and market section.
-// It does not set the status of the move or change the number of transfers.
+// Only an editorially reviewed post from the matching club can confirm its own movement.
+import { official as channels, ownerOf } from "../../supabase/functions/x-radar/channels.mjs";
 const articles = {
   pipe: "https://www.futbolperuano.com/liga-1/noticias/universitario-busca-convencer-a-millonarios-para-la-vuelta-de-rodrigo-urena-616926",
   reyna: "https://www.eldiez.com.pe/liga-1/bryan-reyna-no-se-quedaria-en-universitario-y-revelaron-que-ya-negocia-con-cienciano-campeon-de-copa-sudamericana-noticia/",
@@ -71,12 +72,16 @@ const accounts = {
   olsendeportes: "Mariano Olsen",
   MelgarOficial: "FBC Melgar",
   Universitario: "Universitario",
+  CD_Garcilaso:"Deportivo Garcilaso", CuscoFC_2009:"Cusco FC", ADTarma1929:"ADT",
+  Grau_Oficial:"Atlético Grau", alianzasullana_:"Alianza Atlético", Club_USMP:"Universidad San Martín",
+  camannucci:"Carlos A. Mannucci", clubshuancayo:"Sport Huancayo", cu_cutervo:"Comerciantes Unidos",
 };
 
 function post(id, handle, limaTime, player, context, clubs, article, official = false) {
   return {
     id, handle, author: accounts[handle], date: limaTime + ":00-05:00", player,
-    context, clubs, article: articles[article], official,
+    context, clubs, article: articles[article],
+    official: official && Boolean(ownerOf(handle)) && ["altas","bajas"].includes(clubs[ownerOf(handle)]),
     url: "https://x.com/" + handle + "/status/" + id,
   };
 }
@@ -158,9 +163,17 @@ function source(handle, type, reason, article = "", review = false) {
 }
 const reporter = (handle, reason, article = "", review = false) =>
   source(handle, "Periodista", reason, article, review);
-const clubChannel = handle => source(handle, "Club", "Anuncios oficiales del equipo.");
+export function clubAnnouncement(id, category, player) {
+  if (!["altas","bajas"].includes(category)) return undefined;
+  return forMove(id,category,player).find(p => p.official && ownerOf(p.handle) === id);
+}
 
-export const radar = {
+export function clubSource(id) {
+  if (!Object.hasOwn(channels,id)) return null;
+  return source(channels[id], "Club", "Fuente oficial para anuncios y despedidas de este equipo.");
+}
+
+const coverage = {
   uni: [
     reporter("PSierraR", "Desde Colombia siguió la propuesta a Millonarios por Rodrigo Ureña.", "pipe"),
     reporter("CristhianFanrr2", "Cubrió las conversaciones de Bryan Reyna con Cienciano.", "reyna"),
@@ -168,7 +181,6 @@ export const radar = {
     reporter("Gustavo_p4", "Detalló el fichaje de Jean Carlo Olivares y la cesión a Juan Pablo II.", "olivares"),
     reporter("gersoncuba2603", "Adelantó la llegada de Jhonny Vidales antes del anuncio de la U.", "vidales"),
     reporter("olsendeportes", "Mercado colombiano. Informó sobre la situación contractual de Rodrigo Ureña.", "urena"),
-    clubChannel("Universitario"),
   ],
   ali: [
     reporter("luissfabiani", "Sigue a Corinthians en Brasil. Informó sobre la negociación por André Carrillo.", "fabiani"),
@@ -176,21 +188,18 @@ export const radar = {
     reporter("CHELONETA10", "Siguió las gestiones por Pedro Gallese y la posible cesión de Josué Estrada.", "gallese"),
     reporter("theatharis", "Informó sobre las conversaciones por Juan Fedorco.", "fedorco"),
     reporter("Gonza1583", "Reportó la propuesta de San Martín a Jean Pierre Archimbaud.", "santos"),
-    clubChannel("ClubALoficial"),
   ],
   mel: [
     reporter("CHELONETA10", "Reportó el interés de Melgar por Jean Pierre Archimbaud.", "archi"),
     reporter("calobeto11", "Cobertura de Melgar en Arequipa para RPP. Siguió la llegada de Alejandro Pósito."),
     reporter("HEstremadoyro", "Corresponsal de L1 Max en Arequipa. Útil para contrastar novedades del plantel.", "", true),
     reporter("MacedoJeronimo", "Adelantó el acuerdo con Oswaldo Valenzuela y la duración del contrato.", "valenzuela"),
-    clubChannel("MelgarOficial"),
   ],
   cri: [
     reporter("CristhianFanrr2", "Siguió el futuro de Jair Moretti. La negociación con ADT cambió de rumbo.", "adt"),
     reporter("Denilson_Jarde", "Adelantó el fichaje de Alec Deneumostier para la zaga celeste.", "deneumostier"),
     reporter("JeanMartinD", "Cubrió las negociaciones para renovar con Christofer Gonzales.", "canchita"),
     source("RPPDeportes", "Medio", "Entrevistas a la dirigencia. Julio César Uribe habló sobre Deneumostier y Arancibia.", "uribe"),
-    clubChannel("ClubSCristal"),
   ],
   cie: [
     reporter("CristhianFanrr2", "Reportó conversaciones con Bryan Reyna.", "reyna"),
@@ -198,7 +207,6 @@ export const radar = {
     reporter("Gusadro", "Cobertura de Cienciano. La referencia en X sobre José Manzaneda es de 2025.", "manzaneda", true),
     reporter("AndresCaba04", "Mercado boliviano. Reportó la posible llegada de Roberto Hinojoza desde Blooming.", "hinojoza"),
     source("Ciencianista", "Comunidad", "Pistas de la hinchada. La referencia en X sobre Christian Cueva es de 2024.", "cueva", true),
-    clubChannel("Club_Cienciano"),
   ],
   sba: [
     reporter("CLMerlo", "Anticipó la llegada de Lucas Pratto desde Coquimbo Unido.", "prattoReports"),
@@ -206,10 +214,12 @@ export const radar = {
     reporter("MacedoJeronimo", "Detalló el posible vínculo de Ariel Muñoz para el centenario.", "munoz"),
     reporter("DiegoSotomayor7", "Informó sobre el regreso de Sebastián Aranda desde Letonia.", "aranda"),
     source("PortalRosado", "Comunidad", "Actualidad institucional y seguimiento de la licencia del club chalaco."),
-    clubChannel("sportboys"),
   ],
 };
 
+export const radar = Object.fromEntries(Object.keys(channels).map(id =>
+  [id, [clubSource(id), ...(coverage[id] ?? [])]]
+));
 export const regional = [
   reporter("urieliugt", "Seguimiento de movimientos entre Perú y otros mercados sudamericanos.", "", true),
   reporter("lucas_rossafa", "Mercado brasileño y posibles movimientos vinculados a Perú.", "", true),

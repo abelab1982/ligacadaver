@@ -1,3 +1,4 @@
+import { clubAnnouncement } from "./xPosts2027.mjs";
 import { seasonTable } from "./archive2026.mjs";
 
 // Editorial snapshot. The market directory does not define the championship roster.
@@ -302,7 +303,14 @@ const leads = {
 
 export const marketPath = club => "/2027/equipos/" + club.slug;
 export const categories = { altas: "Altas", bajas: "Bajas", voceados: "Voceados" };
-export const allMoves = directory.flatMap(c => c.moves);
+// Apply evidence after inferring the reverse side of a transfer. A departure
+// does not confirm a destination and a signing is not a farewell by the old club.
+function withEvidence(id, category, moves) {
+  return moves.map(move => {
+    const post = clubAnnouncement(id,category,move.player);
+    return post ? { ...move, announced:true, officialPost:{ label:"@"+post.handle, url:post.url } } : move;
+  });
+}
 const originIds = new Map(directory.map(c => [c.name, c.id]));
 originIds.set("Melgar", "mel");
 originIds.set("Juan Pablo II", "jpi");
@@ -318,9 +326,13 @@ export const clubs = [...directory].sort((a, b) =>
       player: m.player, to: dest.name, source: m.source, announced: m.announced,
       kind: m.kind === "Retorno" ? "Fin de préstamo" : m.kind === "Alta" ? "Baja" : m.kind,
     })));
-  return { ...club, altas: club.moves, bajas: [...transfers, ...(otherExits[club.id] ?? [])],
+  const altas = withEvidence(club.id,"altas",club.moves);
+  const bajas = withEvidence(club.id,"bajas",[...transfers, ...(otherExits[club.id] ?? [])]);
+  return { ...club, moves:altas, altas, bajas,
     voceados: leads[club.id] ?? [] };
 });
+
+export const allMoves = clubs.flatMap(c => c.altas);
 
 export function describe(category, m) {
   if (category === "voceados") return (m.outgoing ? "Posible salida" : "Posible llegada") + " · " + m.note;

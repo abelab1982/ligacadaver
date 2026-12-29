@@ -7,7 +7,7 @@ const groups = {
   peru2: ["calobeto11","HEstremadoyro","MelgarOficial","Denilson_Jarde","JeanMartinD","ClubSCristal",
     "Gusadro","Ciencianista","Club_Cienciano","PortalRosado","sportboys","RodrigoRoblesB3"],
   regional1: ["CLMerlo","AndresCaba04","olsendeportes","RPPDeportes"],
-  clubs1: Object.values(extra),
+  clubs2: Object.values(extra),
   scouts1: ["CristhianFanrr2","PSierraR","luissfabiani","gianfzelaya","urieliugt","lucas_rossafa"],
 };
 export const accounts = Object.values(groups).flat();
@@ -18,7 +18,7 @@ export const searches = Object.entries(groups).map(([key,handles]) => ({
   key, query: key === "scouts1" ?
     "(" + handles.map(h=>"from:"+h).join(" OR ") + ") " +
     "(Perú OR Peru OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Cusco OR Tarma OR Moquegua OR Comerciantes OR Huancayo OR Mannucci OR Grau OR Garcilaso OR Chankas OR Sullana OR Callao OR Matute OR peruano) (fichaje OR firma OR llega OR préstamo OR refuerzo OR negocia OR acordo OR acerto OR oferta OR jugará OR salida OR desmiente) -is:retweet -is:reply"
-    : "(" + handles.map(h => "from:" + h).join(" OR ") + ") " + (key==="clubs1"?filter.replace(" OR oferta",""):filter) +
+    : "(" + handles.map(h => "from:" + h).join(" OR ") + ") " + (key==="clubs2"?filter.replace(" OR oferta",""):filter) +
     (key === "regional1" ? region : "") + " -is:retweet -is:reply",
 }));
 
@@ -35,7 +35,9 @@ export function plan({now, cursors, reserved}) {
     const remaining = searches.length - jobs.length;
     const cap = key === "peru1" || key === "peru2" ? 13 : 10;
     const size = Math.min(cap, reserved - 10 * (Math.min(remaining,Math.floor(reserved/10))-1));
-    const previous = cursors[key];
+    // Reuse only the completed watermark after the change of account, never an old page token.
+    const previous = cursors[key] ?? (key === "clubs2" && cursors.clubs1?.start && !cursors.clubs1.token
+      ? {start:cursors.clubs1.start} : undefined);
     const start = previous?.start ?? iso(end - 12*60*60000);
     const until = previous?.end ?? iso(end);
     if (Date.parse(start) < end - 6.99*86400000) throw new Error("expired_window");
@@ -68,7 +70,7 @@ export async function collect(lease, token, request = fetch, aiKey = "") {
     const response = await request(job.url, {
       headers: {Authorization:"Bearer " + token}, redirect:"error", signal:AbortSignal.timeout(6000),
     });
-    const optional=job.key==="clubs1" || job.key==="scouts1";
+    const optional=job.key==="clubs2" || job.key==="scouts1";
     if (optional && response.status===400){
       warn.push("revisar_fuentes");
       continue;

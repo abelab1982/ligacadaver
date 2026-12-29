@@ -245,6 +245,7 @@ const renderMoves = groups => groups.map(({ label, entries }) =>
   `<section><h2>${escapeHtml(label)}</h2>` +
   (entries.length ? "<ul>" + entries.map(m =>
     `<li><strong>${escapeHtml(m.player)}</strong> · ${escapeHtml(m.status)} · ${escapeHtml(m.detail)} · ` +
+    (m.officialPost ? `<a href="${escapeHtml(m.officialPost.url)}" rel="noopener noreferrer">X oficial · ${escapeHtml(m.officialPost.label)}</a> · ` : "") +
     `<a href="${escapeHtml(m.source.url)}" rel="noopener noreferrer">${escapeHtml(m.source.label)}</a></li>`
   ).join("") + "</ul>" : "<p>Sin movimientos registrados.</p>") + "</section>"
 ).join("");

@@ -144,7 +144,8 @@ function radarUrl(club = "", handle = "", directory = false) {
   return "/2027/radar"+(directory?"/fuentes":"")+(params.size?"?"+params:"");
 }
 
-const teams = radarTeams.map(id => clubs.find(c => c.id === id)!);
+const teams = clubs.filter(c => radarTeams.includes(c.id));
+const pendingNames = clubs.filter(c => !radarTeams.includes(c.id)).map(c => c.name);
 
 function Sources({ selected }: { selected: string }) {
   return <>
@@ -158,8 +159,9 @@ function Sources({ selected }: { selected: string }) {
       </Link>)}
     </nav>
     <div className="mb-4 text-sm text-muted-foreground">
-      <p>{sourceCount} fuentes entre periodistas, medios y comunidades. También seguimos a los 18 clubes. Aquí agrupamos la cobertura de seis equipos. Las cuentas de comunidad aportan pistas que requieren contraste.</p>
-      {selected && <Link className="inline-block py-2 text-primary" to={radarUrl("", "", true)}>Mostrar los seis equipos</Link>}
+      <p><strong className="text-foreground">{teams.length} cuentas oficiales en X</strong> y {sourceCount} fuentes entre periodistas, medios y comunidades. Un comunicado confirma únicamente el movimiento que anuncia el propio club.</p>
+      {pendingNames.length > 0 && <p className="mt-2">Cuenta de X por verificar · {pendingNames.join(" · ")}. Sus publicaciones no confirman movimientos.</p>}
+      {selected && <Link className="inline-block py-2 text-primary" to={radarUrl("", "", true)}>Mostrar todas las fuentes</Link>}
     </div>
     <div className="grid gap-4">
       {!selected && <details className="panel p-4">
@@ -170,14 +172,15 @@ function Sources({ selected }: { selected: string }) {
         <section key={c.id} className="panel overflow-hidden">
           <div className="flex items-center justify-between flex-wrap gap-2 p-4 bg-muted/50">
             <h2 className="text-lg font-bold">{c.name}</h2>
-            <Link className="text-sm font-semibold text-primary py-1" to={radarUrl(c.id)}>Ver mensajes →</Link>
+            {selectPosts(c.id).length ? <Link className="text-sm font-semibold text-primary py-1" to={radarUrl(c.id)}>Ver mensajes →</Link> :
+              <Link className="text-sm font-semibold text-primary py-1" to={marketPath(c)}>Ver ficha →</Link>}
           </div>
           {radar[c.id].map(source => {
             const count = selectPosts(c.id, source.handle).length;
             return <div key={source.handle} className="border-t px-4 py-3">
               <div className="flex items-center justify-between flex-wrap gap-1">
                 <h3 className="font-semibold">{source.name}</h3>
-                <span className={"move-status " + (source.type === "Club" ? "announced" : "")}>{source.type}</span>
+                <span className={"move-status " + (source.type === "Club" ? "announced" : "")}>{source.type === "Club" ? "Cuenta oficial" : source.type}</span>
               </div>
               <a className="inline-flex items-center text-primary text-sm gap-1 py-1.5" target="_blank" rel="noopener noreferrer"
                 href={source.profile}>@{source.handle}<ArrowUpRight size={14} /></a>
@@ -201,7 +204,7 @@ export default function XMarket() {
   const view = useLocation().pathname.split("/").filter(Boolean).at(-1);
   const directory = view === "fuentes";
   const scores = view === "ranking";
-  const club = clubs.find(c => c.id === params.get("club") && selectPosts(c.id).length)?.id || "";
+  const club = clubs.find(c => c.id === params.get("club") && (directory ? radarTeams.includes(c.id) : selectPosts(c.id).length))?.id || "";
   const authors = [...new Map(selectPosts(club).map(p => [p.handle, p.author] as const)).entries()];
   const author = authors.find(([id]) => id === params.get("autor"))?.[0] || "";
   const results = selectPosts(club, author);
@@ -222,9 +225,9 @@ export default function XMarket() {
     </section>
     <nav className="grid grid-cols-3 gap-1 my-4" aria-label="Radar de fichajes">
       {[
-        {title:"Mensajes", url:radarUrl(club), current:!directory && !scores},
+        {title:"Mensajes", url:radarUrl(selectPosts(club).length ? club : ""), current:!directory && !scores},
         {title:"Fuentes", url:radarUrl(radarTeams.includes(club) ? club : "", "", true), current:directory},
-        {title:"Ranking", url:"/2027/radar/ranking"+(club?"?club="+club:""), current:scores},
+        {title:"Ranking", url:"/2027/radar/ranking"+(club && selectPosts(club).length?"?club="+club:""), current:scores},
       ].map(tab => <Link key={tab.title} to={tab.url} aria-current={tab.current ? "page" : undefined}
         className={"rounded-xl text-center text-sm font-semibold py-3 border " +
           (tab.current ? "bg-primary/10 border-primary text-primary" : "bg-card hover:border-primary/50")}>

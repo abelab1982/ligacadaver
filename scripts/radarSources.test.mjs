@@ -10,9 +10,9 @@ import {clubs} from "../src/data/market2027.mjs";
 
 const now="2026-12-29T13:00:00Z", lease={now,cursors:{},reserved:60};
 const first="CristhianFanrr2", second="PSierraR";
-test("six regional reporters share one scoped search, preserving four live cursors",()=>{
+test("six regional reporters share one scoped search, with a versioned club search",()=>{
  const jobs=plan(lease);
- assert.deepEqual(jobs.map(j=>j.key),["peru1","peru2","regional1","clubs1","scouts1"]);
+ assert.deepEqual(jobs.map(j=>j.key),["peru1","peru2","regional1","clubs2","scouts1"]);
  assert.equal(jobs.reduce((n,j)=>n+j.size,0),56);
  assert.equal(sourceCount+clubs.length,accounts.length);
  assert.ok(allSources.every(s=>accounts.includes(s.handle)));
@@ -78,4 +78,13 @@ test("timeline sources have dates in order and supported clubs, with no extra po
   }
  }
  assert.ok(posts.every(p=>!p.article.includes("undefined")));
+});
+
+test("only the completed watermark, never a pagination token, is reusable for the new query",()=>{
+ const start="2026-12-29T01:01:02Z";
+ const job=previous=>plan({...lease,cursors:{clubs1:previous}}).find(j=>j.key==="clubs2");
+ assert.equal(job({start}).start,start);
+ assert.equal(job({start,token:"old"}).url.searchParams.has("next_token"),false);
+ assert.match(job({start}).url.searchParams.get("query"),/from:cu_cutervo/);
+ assert.ok(!accounts.includes("ClubCUoficial"));
 });
