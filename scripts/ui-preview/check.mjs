@@ -32,6 +32,7 @@ try {
  assert.equal(await cards.count(),18);
  assert.equal(await page.locator('.market-club img').evaluateAll(imgs=>imgs.filter(i=>!i.naturalWidth).length),0);
  await inspect('home');
+ assert.equal(await page.evaluate(()=>document.fonts.check('italic bold 46px "Barlow Condensed"')&&document.fonts.check('bold 14px Inter')),true);
  await page.setViewportSize({width:390,height:844});
  await page.locator('.my-club').click();
  await page.locator('.team-picker button').first().click();
@@ -62,7 +63,7 @@ try {
  await page.locator('.radar-view nav').waitFor();
  await inspect('radar');
  await go('/2027/radar/ranking');
- await page.getByRole('heading',{name:'Aciertos del mercado'}).waitFor();
+ await page.getByRole('heading',{level:1,name:'Aciertos del mercado'}).waitFor();
  assert.deepEqual(errors,[]);
  console.log("UI VERIFIED");
 } finally {
