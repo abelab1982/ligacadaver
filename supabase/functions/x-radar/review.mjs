@@ -22,6 +22,22 @@ export const clean = s => s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase(
 const has = (s,word)=>(" "+s+" ").includes(" "+word+" ");
 const hold = (reason,fields={})=>({reason,...fields,kind:"hold"});
 
+// Parse references locally. Never follow arbitrary URLs or trust the display name.
+export function linkedOrigin(post) {
+  const ids = new Set();
+  for (const r of post.referenced_tweets || []) {
+    if (["quoted","retweeted"].includes(r.type) && typeof r.id==="string" && /^\d{1,19}$/.test(r.id)) ids.add(r.id);
+  }
+  const urls = [...(post.entities?.urls||[]).map(u=>u.expanded_url),
+    ...((post.text||"").match(/https?:\/\/[^\s]+/gi)||[])];
+  for(const url of urls) {
+    const match = url?.match(/^https?:\/\/(?:(?:www|mobile)\.)?(?:twitter|x)\.com\/(?:\w{1,15}|i\/web)\/status\/(\d{1,19})(?:[/?#]|$)/i);
+    if(match)ids.add(match[1]);
+  }
+  ids.delete(post.id);
+  return [...ids].slice(0,5);
+}
+
 // Unknown names stay private even when their grammar resembles an announcement.
 function identify(raw) {
   const full = String.raw`(\p{Lu}[\p{L}'-]+(?: (?:de |del |la )?\p{Lu}[\p{L}'-]+){1,3})`;
@@ -39,8 +55,12 @@ export function inspect(post, handle, roster, reporters) {
   const base={handle};
   const raw=(post.text||"").normalize("NFKC").replace(/https?:\/\/\S+/g,"");
   const s=clean(raw);
+  const origins=linkedOrigin(post);
+  if(origins.length) return hold("republicacion",{...base,origins});
+  if(/\b(segun|via|fuente|credito|creditos|reporto|informo|adelanto|citando|cortesia|con informacion de|de acuerdo con|como conto|como dijo|como revelo|informa|apunta|revelo|segundo informou)\b/.test(s))
+    return hold("atribucion_externa",base);
   if (!s || post.referenced_tweets?.length || /[?¿]|…/.test(raw) ||
-      /\b(femenin\w*|futsal|reserva[s]?|juvenil|sub \d+|tecnico|entrenador|dt|rumor|posible|podria|seria|si|segun|via|desmintio|recuerdo|historia|aniversario|sponsor|auspiciador|lesion|partido|gol|cumpleanos|renov\w*|renueva|sigue|regresaria|retro|desmiente)\b/.test(s))
+      /\b(femenin\w*|futsal|reserva[s]?|juvenil|sub \d+|tecnico|entrenador|dt|rumor|posible|podria|seria|si|segun|via|recuerdo|historia|aniversario|sponsor|auspiciador|lesion|partido|gol|cumpleanos|renov\w*|renueva|sigue|regresaria|retro)\b/.test(s))
     return hold("contexto_ambiguo",base);
   const teams=Object.keys(names).filter(k=>names[k].some(n=>has(s,n)));
   const owner=Object.keys(official).find(k=>official[k]===handle);
@@ -55,6 +75,8 @@ export function inspect(post, handle, roster, reporters) {
   if(owner && /^(?:no )?(?:es |sera )?(?:nuestro |el )?(?:nuevo )?(?:jugador|refuerzo|fichaje) (?:de|del|para) /.test(right)
     && !names[owner].some(t=>has(right,t)) && !/\b(?:nuestro (?:equipo|club|plantel)|del club)\b/.test(right))
     return hold("direccion_dudosa",info);
+  if (/\b(desmintio|desmiente|desmentido|desmentida|descartado|frustrado|se cayo|no llegara|se enfrio|negociaciones rotas|rompio negociaciones|no hay acuerdo|sin acuerdo|se aleja)\b/.test(s) || (!owner && /\bno fichara\b/.test(s)))
+    return hold("cambio_negociacion",info);
   if (/\b(y|e|o|pero|aunque|ni|tambien|otros|otro|otros|salvo|excepto|sin|aun|todavia|cerca|pendiente|negaria)\b/.test(s) ||
       raw.includes("@") || s.length>230 || /\b20(2[0-689]|1[0-9]|3\d)\b/.test(s))
     return hold("requiere_contexto",info);

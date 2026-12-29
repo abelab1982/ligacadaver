@@ -1,12 +1,12 @@
 import {clubs as catalog} from "../data/market2027.mjs";
-import {posts as archive,radar} from "../data/xPosts2027.mjs";
+import {posts as archive,allSources} from "../data/xPosts2027.mjs";
 import {reviews,reporters} from "../data/marketReviews2027.mjs";
 import {evaluateMoves,ranking} from "./marketRanking.mjs";
 import {official,clean} from "../../supabase/functions/x-radar/review.mjs";
 
 const descriptions={arrival:"Alta anunciada",departure:"Baja anunciada",denial:"Desmentido del club",
   forecast:"Destino reportado",negotiation:"Negociación"};
-const authors=new Map(Object.values(radar).flat().map(a=>[a.handle,a.name]));
+const authors=new Map(allSources.map(a=>[a.handle,a.name]));
 const accepted=new Set(["arrival","departure","denial"]);
 const dated = item=>Date.parse(item.date);
 const actual=(p,name)=>clean(p.player)===clean(name);
@@ -23,6 +23,7 @@ export function preview(items, seed=catalog){
     if(item.state==="discarded")continue;
     if(seen.has(item.id)){repeated.push(item.id);continue}
     const a=item.analysis;
+    if(a?.origins?.length || a?.relay){repeated.push(item.id);continue}
     if(!a || !Object.hasOwn(descriptions,a.kind)||!byClub.has(a.club)||!a.player||
        !/^\d{1,19}$/.test(item.id)||!Number.isFinite(Date.parse(item.posted_at)))continue;
     if(item.state==="accepted"&&(a.player!==item.player||a.club!==item.club))continue;
@@ -58,7 +59,13 @@ export function preview(items, seed=catalog){
       (outcome?.kind==="denial"&&old?.announcement) || (outcome?.kind==="arrival"&&old?.rejection)){
       conflicts.push({player,club:c.name,reason:"Evidencia contradictoria"});continue;
     }
-    const chosen=outcome||fromReport[0]||list[0];
+    const chosen=outcome||list.at(-1);
+    const distinct=new Set(list.map(e=>e.handle.toLowerCase()));
+    const timeline=list.map(({kind,url,date,handle})=>({status:descriptions[kind],url,date,handle}));
+    const destinationsForPlayer = destinations.get(clean(player));
+    if(!outcome && destinationsForPlayer?.size && !destinationsForPlayer.has(club) && !hasExit){
+      conflicts.push({player,club:c.name,reason:"Hay un anuncio para otro destino"});continue;
+    }
     const category=chosen.kind==="arrival"?"altas":chosen.kind==="departure"?"bajas":"voceados";
     if(!outcome&&(hasEntry||hasExit||old?.announcement||old?.rejection))continue;
     if(outcome&&((hasEntry&&outcome.kind==="arrival")||(hasExit&&outcome.kind==="departure"))){
@@ -73,7 +80,7 @@ export function preview(items, seed=catalog){
       }else if(!outcome){
         c.voceados.unshift({...move,outgoing:false,stage:descriptions[chosen.kind],note:"Pendiente de confirmación del club."});
       }
-      changes.push({player,club:c.name,status:descriptions[chosen.kind],url:chosen.url,signals:list.length});
+      changes.push({player,club:c.name,status:descriptions[chosen.kind],url:chosen.url,signals:list.length,sources:distinct.size,timeline});
     }
     for(const p of list){
       posts.push({id:p.id,player,author:authors.get(p.handle)||c.name,handle:p.handle,official:p.official,date:p.date,

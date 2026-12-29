@@ -1,0 +1,81 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {plan,accounts,collect} from "../supabase/functions/x-radar/search.mjs";
+import {inspect,linkedOrigin} from "../supabase/functions/x-radar/review.mjs";
+import {reporters} from "../src/data/marketReviews2027.mjs";
+import {allSources,developments,sourceCount,posts} from "../src/data/xPosts2027.mjs";
+import {ranking,evaluateMoves} from "../src/lib/marketRanking.mjs";
+import {preview} from "../src/lib/marketPreview.mjs";
+import {clubs} from "../src/data/market2027.mjs";
+
+const now="2026-12-29T13:00:00Z", lease={now,cursors:{},reserved:60};
+const first="CristhianFanrr2", second="PSierraR";
+test("six regional reporters share one scoped search, preserving four live cursors",()=>{
+ const jobs=plan(lease);
+ assert.deepEqual(jobs.map(j=>j.key),["peru1","peru2","regional1","clubs1","scouts1"]);
+ assert.equal(jobs.reduce((n,j)=>n+j.size,0),56);
+ assert.equal(sourceCount+clubs.length,accounts.length);
+ assert.ok(allSources.every(s=>accounts.includes(s.handle)));
+ for(const h of [first,second,"luissfabiani","gianfzelaya","urieliugt","lucas_rossafa"]){
+   assert.ok(reporters.has(h));
+   assert.ok(jobs[4].url.searchParams.get("query").includes("from:"+h));
+ }
+ assert.equal(plan({...lease,reserved:50}).length,5);
+ assert.equal(new Set(accounts).size,44);
+});
+test("quoted IDs and X links resolve locally, while relays never score",()=>{
+ const post={id:"123",text:"André Carrillo jugará en Alianza Lima https://t.co/x",
+   referenced_tweets:[{type:"quoted",id:"111"}],entities:{urls:[
+    {expanded_url:"https://x.com/abc/status/111?s=2"},
+    {expanded_url:"https://twitter.com/def/status/222/photo/1"},
+    {expanded_url:"https://x.com.evil.test/f/status/333"},
+    {expanded_url:"https://x.com/abc/status/123"}]}};
+ assert.deepEqual(linkedOrigin(post),["111","222"]);
+ const check=p=>inspect(p,first,["André Carrillo"],[...reporters]);
+ assert.equal(check(post).reason,"republicacion");
+ assert.equal(check({text:"André Carrillo jugará en Alianza Lima según fuentes"}).kind,"hold");
+ assert.equal(check({text:"André Carrillo jugará en Alianza Lima"}).kind,"forecast");
+ assert.equal(check({text:"André Carrillo no fichará por Alianza Lima"}).reason,"cambio_negociacion");
+ assert.equal(check({text:"Se cayó el acuerdo de André Carrillo con Alianza Lima"}).reason,"cambio_negociacion");
+});
+test("scoring follows a verified original once and rejects loops or misattribution",()=>{
+ const entry=(id,handle,hour,fields={})=>({id,handle,player:"Demo",clubs:{ali:"voceados"},date:new Date(Date.UTC(2026,11,1,hour)).toISOString(),...fields});
+ const a=entry("1",first,1),b=entry("2",second,2,{originId:"1"}),c=entry("3",second,3,{relay:true});
+ const result=entry("4","ClubALoficial",5,{official:true,clubs:{ali:"altas"}});
+ const review={reports:["1","2","3"],player:"Demo",destination:"ali",announcement:"4"};
+ const calculate=orig=>evaluateMoves([orig,b,c,result],[review],reporters);
+ const rows=ranking(calculate(a));
+ assert.equal(rows.length,1);assert.equal(rows[0].handle,first);assert.equal(rows[0].hits,1);
+ assert.equal(rows[0].medianHours,4);assert.equal(rows[0].remaining,9);
+ assert.throws(()=>calculate({...a,originId:"2"}));
+ assert.throws(()=>calculate({...a,player:"Otro"}));
+ assert.throws(()=>calculate({...a,date:b.date,originId:"2"}));
+});
+test("a repeat from the same author retains history but does not create a second source",()=>{
+ const sample=["1","2","3"].map((id,i)=>({id,posted_at:new Date(Date.UTC(2026,11,28,i)).toISOString(),
+   analysis:{kind:i?"forecast":"negotiation",handle:first,club:"ali",player:"André Carrillo"}}));
+ const r=preview([...sample,{...sample[1]}]);
+ assert.equal(r.changes.length,1);assert.equal(r.changes[0].sources,1);
+ assert.equal(r.changes[0].timeline.length,3);assert.deepEqual(r.repeated,["2"]);
+ assert.equal(r.cases.filter(c=>c.player==="André Carrillo").length,1);
+ assert.equal(r.changes[0].status,"Destino reportado");
+});
+test("a duplicate post consumes one analysis only, while preserving X receipt totals",async()=>{
+ let calls=0;
+ const r=await collect({...lease,authors:{9:first},roster:[],reporters:[...reporters],aiSlots:6},"mock",async u=>{
+  if(typeof u==="string"){calls++;return new Response(null,{status:503})}
+  return Response.json({data:[{id:"21",author_id:"9",created_at:now,text:"Jugador Nuevo jugará en Alianza Lima"}],meta:{result_count:1}});
+ },"mock");
+ assert.equal(calls,1);assert.equal(r.reads,5);assert.equal(r.reads,r.candidates.length);
+ assert.ok(!JSON.stringify(r).includes("jugará en"));
+});
+test("timeline sources have dates in order and supported clubs, with no extra points",()=>{
+ for(const d of developments){
+  assert.ok(d.clubs.every(id=>clubs.some(c=>c.id===id)));
+  for(const [i,e] of d.events.entries()){
+   assert.equal(new URL(e.url).protocol,"https:");
+   assert.ok(Number.isFinite(Date.parse(e.date))&&(!i||d.events[i-1].date<e.date));
+  }
+ }
+ assert.ok(posts.every(p=>!p.article.includes("undefined")));
+});

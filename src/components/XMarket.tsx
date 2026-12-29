@@ -6,7 +6,7 @@ import { ShareMarket } from "./ShareMarket";
 import { measure } from "@/lib/measurement";
 import MarketRanking from "./MarketRanking";
 import { getTeamLogo } from "@/data/teamLogos";
-import { forMove, selectPosts, radar, radarTeams, sourceCount } from "@/data/xPosts2027.mjs";
+import { forMove, selectPosts, radar, radarTeams, sourceCount, regional, developments } from "@/data/xPosts2027.mjs";
 
 type Post = ReturnType<typeof selectPosts>[number];
 type Widgets = {
@@ -115,14 +115,26 @@ function Report({ post, compact = false }: { post: Post; compact?: boolean }) {
 
 export function MovePosts({ club, player, category }: {club: string; player: string; category: string}) {
   const matches = forMove(club, category, player);
-  if (!matches.length) return null;
+  const updates=developments.find(d=>d.player===player && d.clubs.includes(club));
+  if (!matches.length && !updates) return null;
   return <details className="mt-2 bg-muted/40 rounded-xl px-3 group">
     <summary className="flex items-center justify-between cursor-pointer py-3 text-sm font-semibold">
-      {matches.length === 1 ? "1 publicación en X" : matches.length + " publicaciones en X"}
+      {updates ? "Evolución del pase" : matches.length === 1 ? "1 publicación en X" : matches.length + " publicaciones en X"}
       <ChevronDown className="group-open:rotate-180" size={16} />
     </summary>
+    {updates && <History story={updates} />}
     {matches.map(post => <Report key={post.id} post={post} compact />)}
   </details>;
+}
+
+function History({story}:{story:typeof developments[number]}) {
+  return <ol className="border-l-2 border-primary/50 pl-4 my-3 space-y-3 text-sm">
+    {story.events.map(event=><li key={event.url}>
+      <p className="text-xs text-primary font-semibold"><time dateTime={event.date}>{event.date.split("-").reverse().join("/")}</time> · {event.label}</p>
+      <p className="py-1">{event.detail}</p>
+      <a className="text-xs underline underline-offset-4" href={event.url} target="_blank" rel="noopener noreferrer">{event.source} ↗</a>
+    </li>)}
+  </ol>;
 }
 
 function radarUrl(club = "", handle = "", directory = false) {
@@ -146,10 +158,14 @@ function Sources({ selected }: { selected: string }) {
       </Link>)}
     </nav>
     <div className="mb-4 text-sm text-muted-foreground">
-      <p>{sourceCount} fuentes sugeridas y {teams.length} canales oficiales. Las cuentas de comunidad aportan pistas que requieren contraste.</p>
+      <p>{sourceCount} fuentes entre periodistas, medios y comunidades. También seguimos a los 18 clubes. Aquí agrupamos la cobertura de seis equipos. Las cuentas de comunidad aportan pistas que requieren contraste.</p>
       {selected && <Link className="inline-block py-2 text-primary" to={radarUrl("", "", true)}>Mostrar los seis equipos</Link>}
     </div>
     <div className="grid gap-4">
+      {!selected && <details className="panel p-4">
+        <summary className="font-semibold cursor-pointer">Otras fuentes internacionales en evaluación</summary>
+        {regional.map(s=><p key={s.handle} className="text-sm mt-3"><a className="text-primary underline" href={s.profile} target="_blank" rel="noopener noreferrer">{s.name} · @{s.handle}</a><br/>{s.reason}</p>)}
+      </details>}
       {teams.filter(c => !selected || c.id === selected).map(c =>
         <section key={c.id} className="panel overflow-hidden">
           <div className="flex items-center justify-between flex-wrap gap-2 p-4 bg-muted/50">
@@ -221,6 +237,11 @@ export default function XMarket() {
         title={(scores?"Aciertos de periodistas":directory?"Fuentes por equipo":"Radar de fichajes")+" · Liga 1 2027"}/>
     </div>
     {scores ? <MarketRanking club={club} /> : directory ? <Sources selected={radarTeams.includes(club) ? club : ""} /> : <>
+    {!author && developments.filter(d=>!club || d.clubs.includes(club)).map(story=>
+      <details className="panel px-4 mb-2" key={story.player}>
+        <summary className="cursor-pointer py-3 text-sm font-semibold">{story.player} · {story.events.some(e=>e.label.includes("Desmentido"))?"Desmentido y novedades":story.events.at(-1)?.label}</summary>
+        <History story={story} />
+      </details>)}
     <div className="grid grid-cols-2 gap-2 my-4">
       <select className="min-w-0 text-sm bg-muted py-3 px-2 rounded-xl" aria-label="Filtrar por equipo" value={club} onChange={e => filter(e.target.value)}>
         <option value="">Todos los equipos</option>

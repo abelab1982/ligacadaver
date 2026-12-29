@@ -1,4 +1,4 @@
-import { posts, radar } from "./xPosts2027.mjs";
+import { posts, allSources } from "./xPosts2027.mjs";
 import { evaluateMoves } from "../lib/marketRanking.mjs";
 
 // Decisions are independent from the market tabs. For instance a completed
@@ -15,6 +15,11 @@ export const reviews = [
 
 // Context-only reports remain visible with the reason for exclusion.
 export const contextOnly = {
+  "2133186076588073211": "Propuesta para negociar",
+  "2130154302932930575": "Conversaciones reportadas",
+  "2127224985349746873": "Negociación avanzada",
+  "2132840960937570376": "Interés del club",
+  "2124878871258427816": "Negociación pendiente",
   "2121338346743926813": "Posible retorno",
   "2133667953153577186": "Declaración de un dirigente",
   "2136675714229326075": "Oferta en evaluación",
@@ -24,6 +29,6 @@ export const contextOnly = {
   "2131111224284770348": "Negociación abierta",
 };
 
-export const reporters = new Set(Object.values(radar).flat()
+export const reporters = new Set(allSources
   .filter(source => source.type === "Periodista").map(source => source.handle));
 export const cases = evaluateMoves(posts, reviews, reporters);

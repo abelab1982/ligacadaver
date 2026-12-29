@@ -1,5 +1,9 @@
 # Piloto de fichajes 2027
 
+El catálogo incluye 18 cuentas de clubes y 26 fuentes de prensa y comunidad. La quinta búsqueda cubre seis periodistas con términos de fútbol peruano. Se conservan las cuatro consultas anteriores y sus cursores. Con la reserva completa se piden hasta 56 publicaciones y quedan al menos cuatro unidades para identificar autores. Las citas y referencias externas quedan fuera de la puntuación automática.
+
+Aplicar la migración radar_source_trails después de cargar el catálogo. En /admin/radar el editor puede registrar la fuente original y el hilo de Transfermarkt. No se consulta ni se procesa el sitio automáticamente. Los enlaces de X se comparan por ID, jugador y club. Los avisos privados no son anuncios oficiales.
+
 El piloto arranca en pausa y consume como máximo 4 000 unidades de lectura estimadas durante toda su vida, sin reinicios mensuales. La tarifa de referencia es de USD 0.005 por publicación y USD 0.01 por consulta de autor. Se reservan hasta 60 unidades por tanda entre ambos conceptos. Revisar la [tarifa de X](https://docs.x.com/x-api/getting-started/pricing) antes de activar. El saldo de X prevalece sobre la estimación.
 
 ## Despliegue

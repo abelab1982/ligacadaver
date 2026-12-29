@@ -1,4 +1,4 @@
-import { radar, posts } from "./xPosts2027.mjs";
+import { radar, posts, regional } from "./xPosts2027.mjs";
 import { cases } from "./marketReviews2027.mjs";
 import { ranking, minimumResolved } from "../lib/marketRanking.mjs";
 import { clubs, cutoff, marketPath, categories, describe, statusOf } from "./market2027.mjs";
@@ -128,23 +128,23 @@ export const staticRoutes = [
   { ...market, path: "/", priority: "1.0" },
   market,
   {
-    path:"/2027/radar",title:"Radar de fichajes Liga 1 Perú 2027 | Reportes en X",
+    path:"/2027/radar",lastmod:"2026-12-28",title:"Radar de fichajes Liga 1 Perú 2027 | Reportes en X",
     heading:"El mercado en X", intro:"Comunicados de clubes y reportes de periodistas sobre el mercado de pases de la Liga 1 2027.",
     description:"Consulta las publicaciones sobre fichajes del fútbol peruano. Filtra por equipo o periodista y revisa la fuente original de cada movimiento.",
     sections:posts.map(p=>({heading:p.player,paragraphs:[p.author+" · "+p.context]})),priority:"0.9",changefreq:"daily",
   },
   {
-    path:"/2027/radar/fuentes",title:"Periodistas y cuentas de la Liga 1 por equipo | Liga 1 Calc",
+    path:"/2027/radar/fuentes",lastmod:"2026-12-28",title:"Periodistas y cuentas de la Liga 1 por equipo | Liga 1 Calc",
     heading:"Fuentes por equipo",intro:"Quién cubre el mercado de pases de Universitario, Alianza Lima, Sporting Cristal, Melgar, Cienciano y Sport Boys.",
     description:"Encuentra periodistas y cuentas oficiales para seguir los fichajes de seis clubes del fútbol peruano en X.",
-    sections:clubs.filter(c=>radar[c.id]).map(c=>({heading:c.name,link:marketPath(c),paragraphs:radar[c.id].map(a=>a.name+" · @"+a.handle+" · "+a.reason)})),
+    sections:[{heading:"Fuentes internacionales en evaluación",paragraphs:regional.map(s=>s.name+" · @"+s.handle)},...clubs.filter(c=>radar[c.id]).map(c=>({heading:c.name,link:marketPath(c),paragraphs:radar[c.id].map(a=>a.name+" · @"+a.handle+" · "+a.reason)}))],
     priority:"0.7",changefreq:"weekly",
   },
   {
-    path:"/2027/radar/ranking",title:"Aciertos de periodistas en fichajes de Liga 1 Perú 2027",
+    path:"/2027/radar/ranking",lastmod:"2026-12-28",title:"Aciertos de periodistas en fichajes de Liga 1 Perú 2027",
     heading:"Aciertos del mercado",intro:"La tasa de aciertos aparece desde "+minimumResolved+" pronósticos resueltos por periodista. Una negociación abierta no cuenta como fallo.",
     description:"Compara pronósticos de fichajes con los anuncios de los clubes. Revisa aciertos, fallos y casos pendientes por periodista.",
-    sections:ranking(cases).map(r=>({heading:r.author,paragraphs:[r.hits+" aciertos · "+r.misses+" fallos · "+r.pending+" pendientes"]})),
+    sections:ranking(cases).map(r=>({heading:r.author,paragraphs:[r.hits+" aciertos · "+r.misses+" fallos · "+r.pending+" pendientes",r.medianHours == null ? "Sin aciertos cerrados" : "Anticipación mediana de "+r.medianHours+" horas"]})),
     priority:"0.8",changefreq:"daily",
   },
   ...clubs.map(clubRoute),

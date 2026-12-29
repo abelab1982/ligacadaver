@@ -2,6 +2,14 @@
 // A report is linked only to the relevant club, player and market section.
 // It does not set the status of the move or change the number of transfers.
 const articles = {
+  pipe: "https://www.futbolperuano.com/liga-1/noticias/universitario-busca-convencer-a-millonarios-para-la-vuelta-de-rodrigo-urena-616926",
+  reyna: "https://www.eldiez.com.pe/liga-1/bryan-reyna-no-se-quedaria-en-universitario-y-revelaron-que-ya-negocia-con-cienciano-campeon-de-copa-sudamericana-noticia/",
+  solis: "https://www.americatv.com.pe/deportes/amp/futbol-peruano/sport-boys-ficharia-exaquero-universitario-buscar-titulo-su-centenario-carlos-solis-adt-liga-1-n457246",
+  fabiani: "https://andina.pe/agencia/noticia-alianza-lima-tan-cerca-estan-andre-carrillo-y-pedro-gallese-para-pegar-vuelta-1102102.aspx",
+  cali: "https://bolavip.com/pe/peruanos-en-el-exterior/desde-deportivo-cali-rompen-el-silencio-y-revelan-el-futuro-de-pedro-gallese",
+  adt: "https://libero.pe/futbol-peruano/sporting-cristal/2026/12/13/fichajes-futbolista-dejara-filas-de-sporting-cristal-firmara-contrato-rival-liga-1-2027-308230",
+  cusco: "https://www.futbolperuano.com/liga-1/noticias/cusco-fc-suma-a-delantero-de-sporting-cristal-a-su-plantel-del-2027-617093",
+  archi: "https://bolavip.com/pe/liga-1/jean-pierre-archimbaud-se-va-de-alianza-lima-y-despierta-el-interes-de-este-equipo-grande-de-la-liga-1",
   valenzuelaClub: "https://dev.ovacion.pe/noticias/fbc-melgar/video-fbc-melgar-anuncio-fichaje-oswaldo-valenzuela-temporada-2027",
   alecClub: "https://www.eldiez.com.pe/sporting-cristal-2/sporting-cristal-confirmo-el-fichaje-de-alec-deneumostier-quien-es-y-en-que-posicion-juega-liga-1-fbc-melgar-noticia/",
   prattoReports: "https://bolavip.com/pe/liga-1/jugo-en-boca-juniors-y-river-plate-ahora-sera-el-9-en-el-centenario-de-sport-boys",
@@ -31,6 +39,12 @@ const articles = {
   santos: "https://bolavip.com/pe/liga-1/los-2-campeones-con-alianza-lima-que-irian-a-la-san-martin-para-la-temporada-2027",
 };
 const accounts = {
+  CristhianFanrr2: "Cristhian Fanárraga",
+  PSierraR: "Pipe Sierra",
+  luissfabiani: "Luis Fabiani",
+  gianfzelaya: "Gian Franco Zelaya",
+  urieliugt: "Uriel Iugt",
+  lucas_rossafa: "Lucas Rossafa",
   CLMerlo: "César Luis Merlo",
   RodrigoRoblesB3: "Rodrigo Robles Brito",
   Gustavo_p4: "Gustavo Peralta",
@@ -70,6 +84,16 @@ const vidales = { uni: "altas", mel: "bajas" };
 const sanMartin = { ali: "voceados", usm: "voceados" };
 
 export const posts = [
+  post("2133186076588073211", "PSierraR", "2026-12-16T08:02", "Rodrigo Ureña",
+    "Sierra informa que la U expresó a Millonarios su interés por negociar el pase.", {uni:"voceados"}, "pipe"),
+  post("2130154302932930575", "CristhianFanrr2", "2026-12-07T23:15", "Bryan Reyna",
+    "Fanárraga reporta conversaciones con Cienciano al finalizar el préstamo en Universitario.", {uni:"voceados"}, "reyna"),
+  post("2127224985349746873", "luissfabiani", "2026-11-29T21:15", "André Carrillo",
+    "Fabiani describe negociaciones avanzadas por el regreso del extremo a Alianza.", {ali:"voceados"}, "fabiani"),
+  post("2132840960937570376", "CHELONETA10", "2026-12-15T09:11", "Jean Pierre Archimbaud",
+    "Merizalde señala el interés de Melgar por recuperar al mediocampista.", {mel:"voceados",ali:"voceados"}, "archi"),
+  post("2124878871258427816", "MacedoJeronimo", "2026-11-23T09:52", "Carlos Solís",
+    "Macedo reporta conversaciones avanzadas entre el arquero de ADT y Sport Boys.", {sba:"voceados",adt:"voceados"}, "solis"),
   post("2133717585548263791", "ClubSCristal", "2026-12-17T19:14", "Alec Deneumostier",
     "Cristal da la bienvenida al defensor para la temporada 2027.", { cri: "altas", mel: "bajas" }, "alecClub", true),
   post("2127840296256115187", "MelgarOficial", "2026-12-01T14:00", "Oswaldo Valenzuela",
@@ -138,12 +162,16 @@ const clubChannel = handle => source(handle, "Club", "Anuncios oficiales del equ
 
 export const radar = {
   uni: [
+    reporter("PSierraR", "Desde Colombia siguió la propuesta a Millonarios por Rodrigo Ureña.", "pipe"),
+    reporter("CristhianFanrr2", "Cubrió las conversaciones de Bryan Reyna con Cienciano.", "reyna"),
+    reporter("gianfzelaya", "Seguimiento de posibles incorporaciones internacionales. En evaluación.", "", true),
     reporter("Gustavo_p4", "Detalló el fichaje de Jean Carlo Olivares y la cesión a Juan Pablo II.", "olivares"),
     reporter("gersoncuba2603", "Adelantó la llegada de Jhonny Vidales antes del anuncio de la U.", "vidales"),
     reporter("olsendeportes", "Mercado colombiano. Informó sobre la situación contractual de Rodrigo Ureña.", "urena"),
     clubChannel("Universitario"),
   ],
   ali: [
+    reporter("luissfabiani", "Sigue a Corinthians en Brasil. Informó sobre la negociación por André Carrillo.", "fabiani"),
     reporter("kevin23pacheco", "Reportó el acuerdo verbal con André Carrillo.", "carrillo"),
     reporter("CHELONETA10", "Siguió las gestiones por Pedro Gallese y la posible cesión de Josué Estrada.", "gallese"),
     reporter("theatharis", "Informó sobre las conversaciones por Juan Fedorco.", "fedorco"),
@@ -151,18 +179,21 @@ export const radar = {
     clubChannel("ClubALoficial"),
   ],
   mel: [
+    reporter("CHELONETA10", "Reportó el interés de Melgar por Jean Pierre Archimbaud.", "archi"),
     reporter("calobeto11", "Cobertura de Melgar en Arequipa para RPP. Siguió la llegada de Alejandro Pósito."),
     reporter("HEstremadoyro", "Corresponsal de L1 Max en Arequipa. Útil para contrastar novedades del plantel.", "", true),
     reporter("MacedoJeronimo", "Adelantó el acuerdo con Oswaldo Valenzuela y la duración del contrato.", "valenzuela"),
     clubChannel("MelgarOficial"),
   ],
   cri: [
+    reporter("CristhianFanrr2", "Siguió el futuro de Jair Moretti. La negociación con ADT cambió de rumbo.", "adt"),
     reporter("Denilson_Jarde", "Adelantó el fichaje de Alec Deneumostier para la zaga celeste.", "deneumostier"),
     reporter("JeanMartinD", "Cubrió las negociaciones para renovar con Christofer Gonzales.", "canchita"),
     source("RPPDeportes", "Medio", "Entrevistas a la dirigencia. Julio César Uribe habló sobre Deneumostier y Arancibia.", "uribe"),
     clubChannel("ClubSCristal"),
   ],
   cie: [
+    reporter("CristhianFanrr2", "Reportó conversaciones con Bryan Reyna.", "reyna"),
     reporter("MacedoJeronimo", "Reportó el acuerdo con Alexis Arias tras su paso por Comerciantes Unidos.", "chaka"),
     reporter("Gusadro", "Cobertura de Cienciano. La referencia en X sobre José Manzaneda es de 2025.", "manzaneda", true),
     reporter("AndresCaba04", "Mercado boliviano. Reportó la posible llegada de Roberto Hinojoza desde Blooming.", "hinojoza"),
@@ -179,6 +210,28 @@ export const radar = {
   ],
 };
 
+export const regional = [
+  reporter("urieliugt", "Seguimiento de movimientos entre Perú y otros mercados sudamericanos.", "", true),
+  reporter("lucas_rossafa", "Mercado brasileño y posibles movimientos vinculados a Perú.", "", true),
+];
+export const allSources = [...Object.values(radar).flat(), ...regional];
+
+// Reviewed context. A denial of talks on a specific date does not close the transfer.
+export const developments = [
+  {player:"Pedro Gallese", clubs:["ali"], events:[
+    {date:"2026-12-02", label:"Desmentido de ese día", source:"Jessica Barrios · Bolavip", url:articles.cali,
+      detail:"Juan Pablo Cobo, director deportivo de Deportivo Cali, negó que Alianza se hubiera acercado hasta esa fecha."},
+    {date:"2026-12-22", label:"Gestión posterior", source:"Marcello Merizalde", url:"https://x.com/CHELONETA10/status/2135517601316888951",
+      detail:"Merizalde reportó que el pago de la cláusula seguía pendiente."},
+  ]},
+  {player:"Jair Moretti", clubs:["cri","adt","cus"], events:[
+    {date:"2026-12-13", label:"Destino inicial", source:"Cristhian Fanárraga · Líbero", url:articles.adt,
+      detail:"Se reportó un posible préstamo de Sporting Cristal a ADT."},
+    {date:"2026-12-17", label:"Cambio de destino", source:"Fútbol Peruano", url:articles.cusco,
+      detail:"Tras complicarse la negociación con ADT, la prensa señaló a Cusco FC como nuevo destino."},
+  ]},
+];
+
 export const radarTeams = Object.keys(radar);
-export const sourceCount = new Set(Object.values(radar).flat()
+export const sourceCount = new Set(allSources
   .filter(s => s.type !== "Club").map(s => s.handle.toLowerCase())).size;

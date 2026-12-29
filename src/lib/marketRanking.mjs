@@ -5,8 +5,23 @@ export const minimumResolved = 10;
 const time = item => Date.parse(item.date);
 const ensure = (ok, message) => { if (!ok) throw new Error(message); };
 
+// A cited post is a pointer, not a new forecast. Require a reviewed, direct
+// original for the same player and destination, even if only the copy was listed.
+function original(post, lookup) {
+  const visited=new Set();
+  while (post?.originId) {
+    ensure(!visited.has(post.id),"Circular attribution");
+    visited.add(post.id);
+    const next=lookup.get(post.originId);
+    ensure(next && next.player===post.player && !next.official && time(next)<=time(post),"Invalid origin");
+    post=next;
+  }
+  return post;
+}
+
 export function evaluateMoves(posts, reviews, reporters) {
   const lookup = new Map(posts.map(p => [p.id, p]));
+  ensure(lookup.size===posts.length, "Duplicate post ID");
   const seen = new Set();
   const byMove = new Map();
   for (const review of reviews) {
@@ -27,11 +42,13 @@ export function evaluateMoves(posts, reviews, reporters) {
     const outcome = official || rejection;
     const earliest = new Map();
     for (const id of review.reports) {
-      const p = lookup.get(id);
+      const entry=lookup.get(id);
+      ensure(entry && !entry.official && Object.hasOwn(entry.clubs,destination),"Invalid forecast");
+      const p = original(entry,lookup);
       ensure(p && !p.official && p.player === player && reporters.has(p.handle) &&
         Object.hasOwn(p.clubs,destination) && Number.isFinite(time(p)) && !seen.has(id), "Invalid forecast");
       seen.add(id);
-      if (outcome && time(p) >= time(outcome)) continue;
+      if (p.origins?.length || p.relay || (outcome && time(p) >= time(outcome))) continue;
       const author = p.handle.toLowerCase();
       if (!earliest.has(author) || time(p) < time(earliest.get(author))) earliest.set(author, p);
     }
@@ -52,8 +69,9 @@ export function ranking(cases, club = "") {
   const authors = new Map();
   for (const item of subset) {
     const {handle, author} = item.report;
-    if (!authors.has(handle)) authors.set(handle, {handle, author, items: []});
-    authors.get(handle).items.push(item);
+    const key=handle.toLowerCase();
+    if (!authors.has(key)) authors.set(key, {handle, author, items: []});
+    authors.get(key).items.push(item);
   }
   const rows = [...authors.values()].map(row => {
     const hits = row.items.filter(c => c.state === "hit");
@@ -61,7 +79,7 @@ export function ranking(cases, club = "") {
     const resolved = hits.length + misses;
     const hours = hits.map(c => c.leadHours).sort((a,b) => a-b);
     const mid = Math.floor(hours.length/2);
-    return {...row, hits: hits.length, misses, resolved, pending: row.items.length - resolved,
+    return {...row, remaining:Math.max(0,minimumResolved-resolved), hits: hits.length, misses, resolved, pending: row.items.length - resolved,
       medianHours: hours.length ? Math.floor((hours[mid] + hours[Math.floor((hours.length-1)/2)]) / 2) : null,
       firsts: hits.filter(c => c.first).length,
       rate: resolved >= minimumResolved ? hits.length / resolved : null,

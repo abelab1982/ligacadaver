@@ -4,11 +4,13 @@ import { posts } from "@/data/xPosts2027.mjs";
 import { clubs } from "@/data/market2027.mjs";
 
 type Guess = {club?:string; player?:string; action?:string};
-export type Analysis = Guess & {handle?:string; kind:string; reason:string; suggested?:string; hint?:Guess};
+export type Analysis = Guess & {origins?:string[]; handle?:string; kind:string; reason:string; suggested?:string; hint?:Guess};
 type Entry = {id:string; analysis?:Analysis};
 export type Trial = {runs:number; started:string; analyzed:number; held:number; user_reads:number;
   ai_ready:boolean; slots:number; warnings:string[]};
 const labels: Record<string,string> = {
+  republicacion:"Cita o enlace a otra publicación",atribucion_externa:"Información atribuida a otra fuente",
+  cambio_negociacion:"Cambio o desmentido por contrastar",
   arrival:"Alta anunciada",departure:"Baja anunciada",denial:"Desmentido",forecast:"Pronóstico explícito",
   negotiation:"Negociación",renewal:"Renovación",hold:"En espera",sin_identidad:"Sin coincidencia con el catálogo",
   varios_jugadores:"Menciona varios jugadores",varios_clubes:"Menciona varios clubes",contexto_ambiguo:"Contexto ambiguo",
@@ -26,6 +28,7 @@ export function Assessment({item}:{item:Entry}){
       {duplicate?"Ya figura en la web":a.kind==="hold"?"En espera · "+(labels[a.reason]||a.reason):labels[a.kind]}
     </p>
     <p>{[a.handle&&"@"+a.handle,a.player,name(a.club)].filter(Boolean).join(" · ")}</p>
+    {a.origins?.map(id=><a className="block underline" key={id} href={"https://x.com/i/status/"+id} target="_blank" rel="noopener noreferrer">Ver publicación citada en X ↗</a>)}
     {a.suggested && <p>Nombre por verificar · {a.suggested}</p>}
     {a.hint && <p>Propuesta de IA · {a.hint.player} · {name(a.hint.club)} · {labels[a.hint.action||""]}</p>}
   </div>;
@@ -51,7 +54,10 @@ export function MarketTrial({trial,pool,items}:{trial:Trial;pool:Entry[];items:E
     {trial.warnings.includes("or_auth") && <p role="alert">OpenRouter rechazó la clave. Revisa el secreto en Supabase.</p>}
     {trial.warnings.includes("or_balance") && <p role="alert">Revisa el saldo y el límite de la clave en OpenRouter.</p>}
     {trial.warnings.some(w=>w==="or_unavailable"||w==="or_incomplete") && <p role="alert">OpenRouter no completó alguna consulta. Se mantuvo el análisis local.</p>}
-    {simulation.changes.map(m=><p className="border-t pt-2" key={m.url}><a className="underline" href={m.url} target="_blank" rel="noopener noreferrer">{m.player}</a> · {m.club} · {m.status} · {m.signals} señales</p>)}
+    {simulation.changes.map(m=><details className="border-t pt-2" key={m.url}>
+      <summary className="cursor-pointer">{m.player} · {m.club} · {m.status} · {m.sources} {m.sources===1?"cuenta":"cuentas"} en {m.signals} {m.signals===1?"publicación":"publicaciones"}</summary>
+      {m.timeline.map(t=><p key={t.url} className="py-1"><a href={t.url} target="_blank" rel="noopener noreferrer" className="underline">@{t.handle}</a> · {t.status} · {new Date(t.date).toLocaleString("es-PE",{timeZone:"America/Lima"})}</p>)}
+    </details>)}
     {simulation.conflicts.map(m=><p key={m.club+m.player}>{m.club} · {m.player} · {m.reason}</p>)}
     <details><summary className="cursor-pointer">Simular ranking</summary>
       {simulation.rows.map(row=><p key={row.handle} className="py-2 border-b">{row.author} · {row.hits} aciertos · {row.misses} fallos · {row.pending} pendientes</p>)}

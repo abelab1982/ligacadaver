@@ -4,6 +4,8 @@ import { useAuth } from "@/contexts/AuthContext";
 import { Seo } from "@/components/Seo";
 import { supabase } from "@/integrations/supabase/client";
 import { MarketTrial, Assessment, type Analysis, type Trial } from "@/components/MarketTrial";
+import { RadarTrail } from "@/components/RadarTrail";
+import { sourceCount } from "@/data/xPosts2027.mjs";
 import { clubs } from "@/data/market2027.mjs";
 
 type Review = {analysis?:Analysis; id:string; posted_at:string; state:"pending" | "accepted"; club:string; player:string};
@@ -75,7 +77,7 @@ export default function RadarAdmin() {
       {loading ? <p>Cargando…</p> : !user ? <Link className="text-primary" to="/login">Iniciar sesión</Link> :
         !isAdmin ? <p>Se requiere el rol de administrador.</p> : <>
         <div className="flex items-center justify-between my-4">
-          <p className="text-sm">38 cuentas en seguimiento · Cada 12 horas · 8 a. m. y 8 p. m. (Lima)</p>
+          <p className="text-sm">{sourceCount + clubs.length} cuentas en seguimiento · Cada 12 horas · 8 a. m. y 8 p. m. (Lima)</p>
           <button className={button} disabled={busy} onClick={() => run("status")}>Actualizar</button>
         </div>
         {error && <p role="alert">No se pudo completar la operación. Actualiza para verificar el estado.</p>}
@@ -100,6 +102,7 @@ export default function RadarAdmin() {
                 <button className={button + " ml-2"} onClick={()=>setConfirm(false)}>Cancelar</button>
               </div> : <button className={button} disabled={busy || !pilot.configured || !!pilot.reserved} onClick={()=>setConfirm(true)}>Iniciar piloto</button>}
           </section>
+          <RadarTrail signals={pilot.items}/>
           {pilot.automation && <MarketTrial trial={pilot.automation} pool={pilot.pool??[]} items={pilot.items} />}
           <h2 className="text-xl font-bold mt-6">Revisión editorial · {pilot.pending} pendientes</h2>
           <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes recientes, primero los pendientes. Guardar una referencia la deja en la lista privada para edición. La publicación y el ranking requieren revisión aparte.</p>
