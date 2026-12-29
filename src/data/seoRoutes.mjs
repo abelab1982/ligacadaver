@@ -171,9 +171,9 @@ export const staticRoutes = [
   },
   {
     path: "/pizarra",
-    title: "Pizarra Táctica de Fútbol | Arma tu 11 de la Liga 1 2026",
+    title: "Pizarra Táctica de Fútbol | Arma tu 11 de la Liga 1",
     description:
-      "Pizarra táctica gratis para armar alineaciones y jugadas: elige formación, mueve jugadores de los equipos de la Liga 1 2026 y dibuja sobre la cancha.",
+      "Arma tu once de la Liga 1, prueba los refuerzos anunciados de 2027, cambia de formación, dibuja jugadas y comparte tu pizarra como imagen.",
     heading: "Pizarra táctica: arma tu once ideal",
     intro:
       "Elige una formación, arrastra a los jugadores sobre la cancha y dibuja las jugadas que quieras explicar. Una pizarra táctica gratis, pensada para el hincha, el entrenador de barrio y el que discute alineaciones en el grupo de WhatsApp.",
@@ -182,7 +182,7 @@ export const staticRoutes = [
         heading: "Cómo usar la pizarra",
         paragraphs: [
           "Selecciona el equipo y la formación que quieras (4-4-2, 4-3-3, 3-5-2 y más), mueve a cada jugador a la posición que prefieras y usa las herramientas de dibujo para marcar movimientos, presiones o pelota parada.",
-          "Tu alineación queda guardada en el navegador, así que puedes cerrar la página y retomarla después.",
+          "Toca una camiseta para editar el nombre y el dorsal. Puedes probar altas anunciadas de 2027 o partir de un once de 2026. Tu pizarra se guarda en este navegador.",
         ],
       },
     ],

@@ -1,21 +1,36 @@
+import { useState } from "react";
 import { TacticalBoard } from "@/components/pizarra/TacticalBoard";
-import { Header } from "@/components/Header";
+import { MarketHeader } from "@/components/MarketHeader";
 import { Seo } from "@/components/Seo";
 import { staticRoutes } from "@/data/seoRoutes.mjs";
+import "./Season2027.css";
+import "./Pizarra.css";
 
-const route = staticRoutes.find((r) => r.path === "/pizarra");
-
-const Pizarra = () => {
+const route = staticRoutes.find((r) => r.path === "/pizarra")!;
+const key = "liga1calc:favorite";
+export default function Pizarra() {
+  const [favorite, setFavorite] = useState(() => {
+    try {
+      return localStorage.getItem(key) || "";
+    } catch {
+      return "";
+    }
+  });
   return (
-    <div className="h-full bg-background flex flex-col overflow-hidden">
+    <div className="season-shell h-full overflow-y-auto custom-scrollbar">
       <Seo title={route.title} description={route.description} path="/pizarra" />
-      <Header />
-      <h1 className="sr-only">Pizarra táctica de fútbol: arma tu once de la Liga 1 2026</h1>
-      <div className="flex-1 overflow-hidden">
-        <TacticalBoard />
-      </div>
+      <MarketHeader
+        favorite={favorite}
+        save={(id) => {
+          setFavorite(id);
+          try {
+            localStorage.setItem(key, id);
+          } catch {
+            /* Only in memory when storage is blocked. */
+          }
+        }}
+      />
+      <TacticalBoard />
     </div>
   );
-};
-
-export default Pizarra;
+}

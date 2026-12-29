@@ -21,7 +21,7 @@ export function MarketHeader({ favorite, save }: { favorite: string; save: (id: 
   }
   const links = destinations.map(([path, label]) => (
     <Link key={path} to={path} onClick={close}
-      aria-current={path === (pathname.startsWith("/2027/radar") ? "/2027/radar" : "/") ? "page" : undefined}>
+      aria-current={path === (pathname === "/pizarra" ? "/pizarra" : pathname.startsWith("/2027/radar") ? "/2027/radar" : "/") ? "page" : undefined}>
       {label}
     </Link>
   ));
