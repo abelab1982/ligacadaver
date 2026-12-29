@@ -241,6 +241,20 @@ const renderNav = () =>
     .map((link) => `<li><a href="${link.path}">${escapeHtml(link.label)}</a></li>`)
     .join("")}</ul></nav>`;
 
+const renderMoves = groups => groups.map(({ label, entries }) =>
+  `<section><h2>${escapeHtml(label)}</h2>` +
+  (entries.length ? "<ul>" + entries.map(m =>
+    `<li><strong>${escapeHtml(m.player)}</strong> · ${escapeHtml(m.status)} · ${escapeHtml(m.detail)} · ` +
+    `<a href="${escapeHtml(m.source.url)}" rel="noopener noreferrer">${escapeHtml(m.source.label)}</a></li>`
+  ).join("") + "</ul>" : "<p>Sin movimientos registrados.</p>") + "</section>"
+).join("");
+
+const renderRelated = links => links?.length
+  ? '<nav aria-label="Más fichas"><ul>' + links.map(link =>
+      `<li><a href="${escapeHtml(link.path)}">${escapeHtml(link.label)}</a></li>`
+    ).join("") + "</ul></nav>"
+  : "";
+
 /**
  * Static copy of the page, rendered inside #root. React wipes the container on
  * mount, so this is never visible alongside the app.
@@ -250,7 +264,8 @@ const renderBody = (route) =>
     '<div id="prerender-content">',
     `<h1>${escapeHtml(route.heading)}</h1>`,
     `<p>${escapeHtml(route.intro)}</p>`,
-    renderSections(route.sections),
+    route.groups ? renderMoves(route.groups) : renderSections(route.sections),
+    renderRelated(route.related),
     renderZones(route),
     renderFaq(route),
     renderTeamIndex(route),
@@ -369,7 +384,7 @@ const writeSitemap = async (allRoutes) => {
   const urls = allRoutes
     .map(
       (route) =>
-        `  <url>\n    <loc>${SITE_URL}${route.path === "/" ? "/" : route.path}</loc>\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>`
+        `  <url>\n    <loc>${SITE_URL}${route.path === "/" ? "/" : route.path}</loc>${route.lastmod ? `\n    <lastmod>${route.lastmod}</lastmod>` : ""}\n    <changefreq>${route.changefreq}</changefreq>\n    <priority>${route.priority}</priority>\n  </url>`
     )
     .join("\n");
   const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;

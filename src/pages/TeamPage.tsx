@@ -78,6 +78,11 @@ const TeamPage = () => {
       </div>
 
       <div className="max-w-2xl mx-auto px-4 py-4 space-y-6">
+        {seoRoute?.related.map(link => (
+          <Link key={link.path} to={link.path} className="block text-primary font-semibold underline underline-offset-4">
+            {link.label}
+          </Link>
+        ))}
         {/* Club Info */}
         <section>
           <h2 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">Informaci\u00f3n del Club</h2>

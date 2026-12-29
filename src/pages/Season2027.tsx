@@ -65,6 +65,7 @@ function Crest({ club }: { club: Club }) {
 
 function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean; toggle: () => void }) {
   const { active, announced, suffix } = useMarketView();
+  const route = findRoute(marketPath(club));
   const rumors = active === "voceados";
   const entries = [...club[active]].filter(m => !announced || m.announced);
   if (!rumors) entries.sort((a,b) => Number(b.announced) - Number(a.announced));
@@ -73,7 +74,10 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
     <section className="panel p-4 sm:p-6">
       <div className="flex gap-3 items-center">
         <Crest club={club} />
-        <div><p className="kicker">Mercado 2027</p><h1 className="text-2xl sm:text-4xl font-bold tracking-tight">{club.name}</h1></div>
+        <div className="min-w-0">
+          <h1 className="text-xl sm:text-3xl font-bold tracking-tight">{route.heading}</h1>
+          {!announced && <p className="text-sm text-muted-foreground mt-1">{route.highlight}</p>}
+        </div>
       </div>
       <div className="flex flex-wrap gap-2 mt-5">
         <button className="action" aria-pressed={favorite} onClick={toggle}>
@@ -109,7 +113,28 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
           </li>
         ))}
       </ul>
+      {!announced && route.groups.filter(group => group.key !== active && group.entries.length > 0).map(group => (
+        <details key={group.key} className="border-t text-sm">
+          <summary className="cursor-pointer py-3 font-semibold">{group.label} de {club.name} ({group.entries.length})</summary>
+          <ul className="space-y-3 pb-3">
+            {group.entries.map(m => (
+              <li key={m.player}>
+                <strong>{m.player}</strong> · {m.status}
+                <p className="text-muted-foreground">{m.detail} · {" "}
+                  <a href={m.source.url} target="_blank" rel="noopener noreferrer" className="underline"
+                    onClick={() => measure("source_open")}>{m.source.label}</a>
+                </p>
+              </li>
+            ))}
+          </ul>
+        </details>
+      ))}
     </section>
+    <nav aria-label="Más fichas" className="flex flex-wrap gap-2 mt-4">
+      {route.related.map(link => (
+        <Link key={link.path} className="action" to={link.path}>{link.label}<ChevronRight size={14} /></Link>
+      ))}
+    </nav>
   </>;
 }
 

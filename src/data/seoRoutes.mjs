@@ -76,10 +76,16 @@ export const primaryLinks = [
 
 const marketSections = clubs.map(club => ({
   heading: club.name, link: marketPath(club),
-  paragraphs: Object.entries(categories).flatMap(([key, label]) => club[key].map(m =>
-    label + " · " + m.player + " · " + describe(key, m) + " · " + statusOf(key, m) + " (" + m.source.label + ")")),
+  paragraphs: [
+    Object.entries(categories).map(([key, label]) => label + " · " + club[key].length).join(" / "),
+    club.altas.slice(0, 2).map(m => m.player).join(" · "),
+  ].filter(Boolean),
 }));
+
+// Change only when the page content changes materially, never on a routine build.
+const marketRevision = "2026-12-28";
 const market = {
+  lastmod: marketRevision,
   path: "/2027",
   title: "Fichajes Liga 1 Perú 2027 | Altas, bajas y voceados",
   description: "Revisa los fichajes, salidas y posibles refuerzos del fútbol peruano. Consulta anuncios y versiones de prensa por club.",
@@ -88,6 +94,36 @@ const market = {
   sections: marketSections,
   priority: "0.9", changefreq: "daily",
 };
+const marketLink = club => ({ path: marketPath(club), label: "Fichajes de " + club.name + " 2027" });
+
+function clubRoute(club, index) {
+  const groups = Object.entries(categories).map(([key, label]) => ({
+    key, label,
+    entries: club[key].map(m => ({
+      player: m.player, detail: describe(key, m), status: statusOf(key, m), source: m.source,
+    })),
+  }));
+  const paragraphs = groups.flatMap(({ label, entries }) => entries.map(m =>
+    [label, m.player, m.detail, m.status, m.source.label].join(" · ")));
+  const announced = club.altas.filter(m => m.announced);
+  const players = (announced.length ? announced : club.altas).slice(0, 2).map(m => m.player);
+  const highlight = players.length
+    ? (announced.length ? "Altas anunciadas" : "Altas reportadas por la prensa") + " · " + players.join(" y ")
+    : "Aún sin altas registradas";
+  const related = [-1, 1].map(offset => marketLink(clubs[(index + offset + clubs.length) % clubs.length]));
+  if (teams.some(t => t.slug === club.slug)) {
+    related.push({ path: archive.path + "/equipos/" + club.slug, label: "Resultados de " + club.name + " en 2026" });
+  }
+  const heading = marketLink(club).label;
+  return {
+    ...market, path: marketPath(club), heading, highlight, groups, related,
+    title: heading + " | Altas, bajas y voceados",
+    description: "Mercado de pases de " + club.name + " 2027. " + highlight + ". Revisa las salidas, los rumores y la fuente de cada movimiento.",
+    intro: highlight + ". Corte al " + cutoff + ". Los voceados están pendientes de confirmación.",
+    sections: [{ heading: club.name, paragraphs }], priority: "0.8",
+  };
+}
+
 export const staticRoutes = [
   { ...market, path: "/", priority: "1.0" },
   market,
@@ -111,12 +147,7 @@ export const staticRoutes = [
     sections:ranking(cases).map(r=>({heading:r.author,paragraphs:[r.hits+" aciertos · "+r.misses+" fallos · "+r.pending+" pendientes"]})),
     priority:"0.8",changefreq:"daily",
   },
-  ...clubs.map((c, i) => ({
-    ...market, path: marketPath(c), heading: "Mercado de pases de " + c.name + " para 2027",
-    title: "Fichajes de " + c.name + " 2027 | Liga 1 Calc",
-    description: c.name+" en la Liga 1 2027. Revisa "+c.altas.length+" altas, "+c.bajas.length+" bajas y "+c.voceados.length+" posibles movimientos. Distingue los anuncios del club de los reportes de prensa.",
-    sections: [{...marketSections[i],link:undefined}], priority: "0.8",
-  })),
+  ...clubs.map(clubRoute),
   archive,
   {
     path: "/goleadores",
@@ -174,6 +205,7 @@ export const staticRoutes = [
 
 const teamRoute = team => ({
   path: `/equipos/${team.slug}`,
+  related: clubs.filter(c => c.slug === team.slug).map(marketLink),
   title: `${team.name} 2026 | Acumulada y resultados de Liga 1`,
   description: `Resultados de ${team.name} en el Apertura y Clausura 2026, puntos y posición final en la acumulada.`,
   heading: `${team.name} en la Liga 1 2026`,
