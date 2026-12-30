@@ -65,7 +65,8 @@ export function inspect(post, handle, roster, reporters) {
   const raw=(post.text||"").normalize("NFKC").replace(/https?:\/\/\S+/g,"");
   const s=clean(raw);
   const origins=linkedOrigin(post);
-  if(origins.length) return hold("republicacion",{...base,origins});
+  const thread=extractTrail([...(post.entities?.urls||[]).map(u=>u.expanded_url),post.text]).threads[0];
+  if(thread || origins.length) return hold("republicacion",{...base,origins,...(thread && {thread})});
   if(/\b(segun|via|fuente|credito|creditos|reporto|informo|adelanto|citando|cortesia|con informacion de|de acuerdo con|como conto|como dijo|como revelo|informa|apunta|revelo|segundo informou)\b/.test(s))
     return hold("atribucion_externa",base);
   if (!s || post.referenced_tweets?.length || /[?¿]|…/.test(raw) ||
@@ -85,6 +86,7 @@ export function inspect(post, handle, roster, reporters) {
   const name=clean(player);
   const left=s.slice(0,s.indexOf(name)).trim(), right=s.slice(s.indexOf(name)+name.length).trim();
   if(owner && /^(?:no )?(?:es |sera )?(?:nuestro |el )?(?:nuevo )?(?:jugador|refuerzo|fichaje) (?:de|del|para) /.test(right)
+    && !/ para (?:la temporada |el )?2027$/.test(right)
     && !names[owner].some(t=>has(right,t)) && !/\b(?:nuestro (?:equipo|club|plantel)|del club)\b/.test(right))
     return hold("direccion_dudosa",info);
   if (/\b(desmintio|desmiente|desmentido|desmentida|descartado|frustrado|se cayo|no llegara|se enfrio|negociaciones rotas|rompio negociaciones|no hay acuerdo|sin acuerdo|se aleja)\b/.test(s) || (!owner && /\bno fichara\b/.test(s)))
@@ -146,4 +148,52 @@ export async function advise(text,key,request=fetch,onWarning=()=>{}){
         !names[msg.club].some(t=>has(clean(text),t))) return null;
     return {player:msg.player,club:msg.club,action:msg.action};
   }catch{return fail("or_unavailable")}
+}
+
+// Narrower than inspect: accept a complete declaration, not a keyword inside
+// a longer discussion. These are the only automatic public classifications.
+export function publicSignal(post, a) {
+  if (!a?.club || ownerOf(a.handle)!==a.club || !a.player || !clean(a.player).includes(" ") ||
+      post.referenced_tweets?.length || a.hint || a.origins || a.thread ||
+      post.entities?.urls?.some(u=>!u.expanded_url?.startsWith("https://x.com/"+a.handle+"/status/"+post.id+"/"))) return false;
+  const text=post.text || "";
+  if (/[?¿@…]|\.{3}/.test(text)) return false;
+  const s=clean(text.replace(/https:\/\/t\.co\/\w+/g,"").replace(/(?:\s+#\w+)+\s*$/u,""));
+  const player=clean(a.player);
+  const sentence=s.replace(player,"NAME");
+  if (a.kind==="arrival" && a.reason==="alta_explicita") {
+    return /^bienvenido NAME (?:a (?:nuestro (?:equipo|club)|la familia) )?(?:refuerzo (?:para )?)?2027$/.test(sentence) ||
+      /^(?:bienvenido )?(?:NAME es (?:nuestro |el )?nuevo (?:jugador|refuerzo|fichaje)(?: de nuestro (?:club|equipo))?|anunciamos (?:el fichaje|la incorporacion) de NAME|NAME se (?:incorpora|suma) (?:a nuestro (?:equipo|plantel|club)|al primer equipo)|(?:nuevo refuerzo|nuevo fichaje) NAME)(?: (?:para (?:la temporada |el )?)?2027)?(?: bienvenido)?$/.test(sentence) ||
+      names[a.club].some(n=>sentence==="NAME es nuevo refuerzo de "+n || sentence==="NAME es nuevo jugador de "+n);
+  }
+  if (a.kind!=="departure") return false;
+  if (a.reason==="salida_explicita")
+    return /^NAME (?:(?:no continuara|no seguira|finaliza su etapa) en (?:el club|nuestro (?:club|equipo|plantel))|deja de (?:pertenecer al club|ser jugador de nuestro club))(?: (?:en |para )?(?:la temporada )?2027)?(?: gracias por todo)?$/.test(sentence);
+  return a.reason==="despedida_oficial" &&
+    /^(?:muchas )?gracias(?: por todo)? NAME (?:te deseamos |le deseamos |deseamos )?(?:muchos |los mayores |el mayor de los )?exitos en (?:tu |su |tus |sus )?(?:nueva etapa|proximos proyectos|nuevos retos|proximos retos|futuro profesional)$/.test(sentence);
+}
+
+// Read links only, never request a remote URL or store pasted text.
+export function extractTrail(values) {
+  const threads=new Set(), sources=new Set();
+  for(const value of values) {
+    for(const link of String(value||"").slice(0,30000).match(/https:\/\/[^\s<>"']+/gi)||[]) {
+      try {
+        const u=new URL(link.replace(/[),.;\]]+$/,""));
+        if(u.username||u.password||u.port||!/^([a-z0-9-]+\.)+[a-z]{2,}$/.test(u.hostname)||
+           u.pathname==="/"||u.href.length>1000||u.hostname==="t.co")continue;
+        u.hash="";
+        for(const k of [...u.searchParams.keys()])if(/^utm_|^(fbclid|gclid)$/i.test(k))u.searchParams.delete(k);
+        if(/(^|\.)transfermarkt\./.test(u.hostname)){
+          if(/^(www\.)?transfermarkt\.(com|pe|de|es)$/.test(u.hostname)&&/\/thread\/.+/.test(u.pathname)) {
+            threads.add(u.origin+u.pathname);
+          }
+        } else if (/(^|\.)(twitter|x)\.com$/.test(u.hostname)) {
+          const id=u.href.match(/^https:\/\/(?:(?:www|mobile)\.)?(?:twitter|x)\.com\/(?:\w{1,15}|i\/web)\/status\/(\d{1,19})(?:[/?#]|$)/i)?.[1];
+          if(id)sources.add("https://x.com/i/status/"+id);
+        } else sources.add(u.href);
+      }catch{ /* Ignore invalid links. */ }
+    }
+  }
+  return {threads:[...threads],sources:[...sources]};
 }

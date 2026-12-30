@@ -107,7 +107,7 @@ function Report({ post, compact = false }: { post: Post; compact?: boolean }) {
         {open ? "Ocultar mensaje" : "Ver mensaje aquí"}
       </button>
       <a className="inline-flex items-center py-3 gap-1" href={post.url} onClick={()=>measure("source_open")} target="_blank" rel="noopener noreferrer">Abrir en X <ArrowUpRight size={14}/></a>
-      <a className="underline underline-offset-4 py-3 text-muted-foreground" href={post.article} onClick={()=>measure("source_open")} target="_blank" rel="noopener noreferrer">Ver nota</a>
+      {post.article && <a className="underline underline-offset-4 py-3 text-muted-foreground" href={post.article} onClick={()=>measure("source_open")} target="_blank" rel="noopener noreferrer">Ver nota</a>}
     </div>
     {open && <EmbeddedPost id={post.id} />}
   </article>;
@@ -130,7 +130,7 @@ export function MovePosts({ club, player, category }: {club: string; player: str
 function History({story}:{story:typeof developments[number]}) {
   return <ol className="border-l-2 border-primary/50 pl-4 my-3 space-y-3 text-sm">
     {story.events.map(event=><li key={event.url}>
-      <p className="text-xs text-primary font-semibold"><time dateTime={event.date}>{event.date.split("-").reverse().join("/")}</time> · {event.label}</p>
+      <p className="text-xs text-primary font-semibold"><time dateTime={event.date}>{event.date.includes("T") ? formatter.format(new Date(event.date)) : event.date.split("-").reverse().join("/")}</time> · {event.label}</p>
       <p className="py-1">{event.detail}</p>
       <a className="text-xs underline underline-offset-4" href={event.url} target="_blank" rel="noopener noreferrer">{event.source} ↗</a>
     </li>)}
@@ -219,8 +219,8 @@ export default function XMarket() {
       <div className="pitch" aria-hidden><div /></div>
       <div className="relative">
         <p className="kicker">Liga 1 Perú · 2027</p>
-        <h1 className="text-3xl font-extrabold tracking-tight my-2">{scores?"Aciertos del mercado":directory?"Fuentes por equipo":"El mercado en X"}</h1>
-        <p className="text-sm text-slate-200">Selección editorial · Noviembre y diciembre de 2026</p>
+        <h1 className="text-3xl font-extrabold tracking-tight my-2">{scores?"Ranking de dateros":directory?"Fuentes por equipo":"El mercado en X"}</h1>
+        <p className="text-sm text-slate-200">Reportes revisados y comunicados oficiales de los clubes</p>
       </div>
     </section>
     <nav className="grid grid-cols-3 gap-1 my-4" aria-label="Radar de fichajes">

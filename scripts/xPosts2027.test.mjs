@@ -20,8 +20,8 @@ test("every X post has a unique public link, a supporting article and a relevant
 test("author, team, and player filters respect the destination of each rumor", () => {
   assert.equal(selectPosts("ali", "CHELONETA10").length, 3);
   assert.deepEqual(selectPosts("uni", "kevin23pacheco"), []);
-  assert.equal(forMove("usm", "voceados", "Jean Pierre Archimbaud").length, 1);
-  assert.equal(forMove("mel", "voceados", "Jean Pierre Archimbaud")[0].handle,"CHELONETA10");
+  assert.equal(forMove("usm", "voceados", "Jean Pierre Archimbaud").length, 0);
+  assert.equal(forMove("mel", "altas", "Jean Pierre Archimbaud")[1].handle,"CHELONETA10");
   assert.deepEqual(forMove("ali", "altas", "André Carrillo"), []);
   assert.equal(forMove("ali", "voceados", "André Carrillo")[0].official, false);
   assert.equal(selectPosts("uni")[0].handle, "Universitario");
@@ -50,7 +50,7 @@ test("radar covers all approved club channels with an official account and dedup
   }
   for (const s of regional) all.add(s.handle.toLowerCase());
   assert.equal(all.size,sourceCount);
-  assert.equal(sourceCount,26);
+  assert.equal(sourceCount,30);
 });
 
 test("cross-club sources return only posts relevant to the selected club", () => {
@@ -78,16 +78,16 @@ test("official evidence must come from the club on that side of the move", () =>
   }
 });
 
-test("Archimbaud has one confirmed departure and no inferred destination",()=>{
+test("Archimbaud has one confirmed departure and a separately confirmed arrival",()=>{
  const player="Jean Pierre Archimbaud";
  const ali=clubs.find(c=>c.id==="ali");
  assert.ok(!ali.voceados.some(m=>m.player===player));
  const exits=ali.bajas.filter(m=>m.player===player);
  assert.equal(exits.length,1);
- assert.equal(exits[0].to,"");
+ assert.equal(exits[0].to,"FBC Melgar");
  assert.equal(exits[0].announced,true);
  assert.equal(exits[0].officialPost.url,"https://x.com/ClubALoficial/status/2137713451585638404");
  assert.equal(forMove("ali","bajas",player).filter(p=>p.official).length,1);
- assert.ok(!clubs.some(c=>c.altas.some(m=>m.player===player)));
- for(const id of ["usm","mel"])assert.ok(clubs.find(c=>c.id===id).voceados.some(m=>m.player===player));
+ assert.equal(forMove("mel","altas",player)[0].handle,"MelgarOficial");
+ for(const id of ["usm","mel"])assert.ok(!clubs.find(c=>c.id===id).voceados.some(m=>m.player===player));
 });

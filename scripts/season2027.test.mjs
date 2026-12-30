@@ -110,7 +110,7 @@ test("all market tabs have traceable entries and rumors never count as announcem
   assert.equal(filterClubs("ureña", false, "voceados")[0].id, "uni");
   assert.equal(filterClubs("tapia", false, "voceados").length, 2);
   assert.deepEqual(filterClubs("Carrillo", false, "altas"), []);
-  assert.equal(filterClubs("Estrada", false, "voceados").filter(c => c.moves[0].outgoing).length, 1);
+  assert.equal(filterClubs("Estrada", false, "voceados").filter(c => c.moves[0].outgoing).length, 0);
 });
 
 test("reports, transfers, loans, returns and retirements retain the correct direction", () => {

@@ -12,7 +12,7 @@ import {
   X,
 } from "lucide-react";
 import { clubs, categories, marketPath } from "@/data/market2027.mjs";
-import { selectPosts, radarTeams } from "@/data/xPosts2027.mjs";
+import { posts, selectPosts, radarTeams } from "@/data/xPosts2027.mjs";
 import { getTeamLogo } from "@/data/teamLogos";
 import { ready, season } from "@/data/season2027.mjs";
 import { highlights, newsFeed, newsKey, previousVisit, snapshot, nextMatches } from "@/lib/marketNews.mjs";
@@ -22,7 +22,7 @@ import "./MarketHome.css";
 
 type Club = (typeof clubs)[number];
 type Story = ReturnType<typeof newsFeed>[number];
-const posts = selectPosts();
+
 const date = new Intl.DateTimeFormat("es-PE", { day: "numeric", month: "short", timeZone: "America/Lima" });
 const time = new Intl.DateTimeFormat("es-PE", {
   dateStyle: "medium",
@@ -252,7 +252,7 @@ export function Latest({ club }: { club?: Club }) {
     } catch {
       /* Storage is optional. */
     }
-  }, []);
+  }, [posts.length]);
   const id = global ? "" : club?.id || "";
   const items = newsFeed(clubs, posts, previous, id);
   const count = items.filter((n) => n.fresh).length;

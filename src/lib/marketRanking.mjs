@@ -79,12 +79,20 @@ export function ranking(cases, club = "") {
     const resolved = hits.length + misses;
     const hours = hits.map(c => c.leadHours).sort((a,b) => a-b);
     const mid = Math.floor(hours.length/2);
-    return {...row, remaining:Math.max(0,minimumResolved-resolved), hits: hits.length, misses, resolved, pending: row.items.length - resolved,
+    // Use all reviewed destinations. Filtering to one team cannot create a specialty.
+    const counts = new Map();
+    for (const item of cases) if (item.report.handle.toLowerCase()===row.handle.toLowerCase()) {
+      counts.set(item.destination,(counts.get(item.destination)||0)+1);
+    }
+    const coverage = [...counts].map(([id,count])=>({id,count})).sort((a,b)=>b.count-a.count);
+    const total = coverage.reduce((n,c)=>n+c.count,0);
+    const specialty = coverage[0].count>=3 && coverage[0].count>total/2 ? coverage[0].id : null;
+    return {...row, coverage, specialty, remaining:Math.max(0,minimumResolved-resolved), hits: hits.length, misses, resolved, pending: row.items.length - resolved,
       medianHours: hours.length ? Math.floor((hours[mid] + hours[Math.floor((hours.length-1)/2)]) / 2) : null,
       firsts: hits.filter(c => c.first).length,
       rate: resolved >= minimumResolved ? hits.length / resolved : null,
     };
-  }).sort((a,b) => (b.rate ?? -1) - (a.rate ?? -1) || a.author.localeCompare(b.author, "es"));
+  }).sort((a,b) => (b.rate ?? -1) - (a.rate ?? -1) || b.hits-a.hits || b.resolved-a.resolved || a.author.localeCompare(b.author, "es"));
   let rank = null;
   return rows.map((row,i) => {
     if (row.rate === null) rank = null;

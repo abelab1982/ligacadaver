@@ -4,7 +4,7 @@ import { posts } from "@/data/xPosts2027.mjs";
 import { clubs } from "@/data/market2027.mjs";
 
 type Guess = {club?:string; player?:string; action?:string};
-export type Analysis = Guess & {origins?:string[]; handle?:string; kind:string; reason:string; suggested?:string; hint?:Guess};
+export type Analysis = Guess & {publish?:boolean; thread?:string; origins?:string[]; handle?:string; kind:string; reason:string; suggested?:string; hint?:Guess};
 type Entry = {id:string; analysis?:Analysis};
 export type Trial = {runs:number; started:string; analyzed:number; held:number; user_reads:number;
   ai_ready:boolean; slots:number; warnings:string[]};
@@ -31,6 +31,7 @@ export function Assessment({item}:{item:Entry}){
     </p>
     <p>{[a.handle&&"@"+a.handle,a.player,name(a.club)].filter(Boolean).join(" · ")}</p>
     {a.origins?.map(id=><a className="block underline" key={id} href={"https://x.com/i/status/"+id} target="_blank" rel="noopener noreferrer">Ver publicación citada en X ↗</a>)}
+    {a.publish && !duplicate && <p>Habilitado para publicación automática si no hay conflictos. Descartar retira el aviso del canal automático.</p>}
     {a.suggested && <p>Nombre por verificar · {a.suggested}</p>}
     {a.hint && <p>Propuesta de IA · {a.hint.player} · {name(a.hint.club)} · {labels[a.hint.action||""]}</p>}
   </div>;
@@ -43,9 +44,9 @@ export function MarketTrial({trial,pool,items}:{trial:Trial;pool:Entry[];items:E
   return <section className="bg-card border rounded-xl p-4 mt-4 space-y-3 text-sm">
     <div className="flex items-center justify-between flex-wrap gap-2">
       <h2 className="font-bold text-lg">Revisión automática</h2>
-      <span className="bg-amber-500/10 text-amber-500 rounded-lg px-3 py-1 font-semibold">Prueba privada</span>
+      <span className="bg-amber-500/10 text-amber-500 rounded-lg px-3 py-1 font-semibold">Simulación editorial</span>
     </div>
-    <p className="text-muted-foreground">Los cambios se simulan sin alterar las fichas ni el ranking público.</p>
+    <p className="text-muted-foreground">Esta simulación incluye candidatos privados. Solo los anuncios oficiales con identidad y dirección verificadas pasan automáticamente al mercado.</p>
     <div className="grid grid-cols-3 gap-2 text-center">
       {[[trial.analyzed,"Analizados"],[simulation.changes.length,"Cambios"],[simulation.conflicts.length,"Conflictos"]].map(([n,label])=>
         <div className="bg-muted rounded-lg p-2" key={label}><strong className="block text-xl">{n}</strong><span className="text-xs">{label}</span></div>)}

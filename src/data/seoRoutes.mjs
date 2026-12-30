@@ -141,7 +141,7 @@ export const staticRoutes = [
     priority:"0.7",changefreq:"weekly",
   },
   {
-    path:"/2027/radar/ranking",lastmod:"2026-12-28",title:"Aciertos de periodistas en fichajes de Liga 1 Perú 2027",
+    path:"/2027/radar/ranking",lastmod:"2026-12-29",title:"Aciertos de periodistas en fichajes de Liga 1 Perú 2027",
     heading:"Aciertos del mercado",intro:"La tasa de aciertos aparece desde "+minimumResolved+" pronósticos resueltos por periodista. Una negociación abierta no cuenta como fallo.",
     description:"Compara pronósticos de fichajes con los anuncios de los clubes. Revisa aciertos, fallos y casos pendientes por periodista.",
     sections:ranking(cases).map(r=>({heading:r.author,paragraphs:[r.hits+" aciertos · "+r.misses+" fallos · "+r.pending+" pendientes",r.medianHours == null ? "Sin aciertos cerrados" : "Anticipación mediana de "+r.medianHours+" horas"]})),
@@ -265,4 +265,7 @@ export const buildRoundRoutes = () => Object.keys(tournaments).flatMap(slug =>
 export const archiveRoutes = [...teamRoutes, ...buildRoundRoutes()].map(route =>
   ({ ...route, path: archive.path + route.path }));
 export const allRoutes = [...staticRoutes, ...teamRoutes, ...buildRoundRoutes(), ...archiveRoutes];
-export const findRoute = path => allRoutes.find(route => route.path === path);
+export const findRoute = path => {
+  const index=clubs.findIndex(c=>marketPath(c)===path);
+  return index<0 ? allRoutes.find(route=>route.path===path) : clubRoute(clubs[index], index);
+};

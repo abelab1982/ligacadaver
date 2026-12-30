@@ -1,13 +1,13 @@
-import { inspect, advise } from "./review.mjs";
+import { inspect, advise, publicSignal } from "./review.mjs";
 import { extra, official } from "./channels.mjs";
 
-// Keep generic farewells out of the press queries. Five requests still cover all 44 sources.
+// Keep generic farewells out of the press queries. Five requests still cover all 48 sources.
 const teams = [...new Set([...Object.values(official), ...Object.values(extra)])];
 const pressA = ["Gustavo_p4","gersoncuba2603","kevin23pacheco","CHELONETA10","theatharis","Gonza1583",
   "MacedoJeronimo","DiegoSotomayor7","calobeto11","HEstremadoyro","Denilson_Jarde","Gusadro"];
-const pressB = ["JeanMartinD","Ciencianista","PortalRosado","RodrigoRoblesB3"];
+const pressB = ["Aaron_virhuez","FrancoLostaunau","JeanMartinD","Ciencianista","PortalRosado","RodrigoRoblesB3"];
 const regional = ["CLMerlo","AndresCaba04","olsendeportes","RPPDeportes"];
-const scouts = ["CristhianFanrr2","PSierraR","luissfabiani","gianfzelaya","urieliugt","lucas_rossafa"];
+const scouts = ["JulianCaperaB","ferchohurtado22","CristhianFanrr2","PSierraR","luissfabiani","gianfzelaya","urieliugt","lucas_rossafa"];
 export const accounts = [...teams,...pressA,...pressB,...regional,...scouts];
 const filter = "(fichaje OR fichajes OR refuerzo OR refuerzos OR préstamo OR cedido OR acuerdo OR negocia OR oferta OR firmó OR firmará OR jugará OR llega OR renovación OR renovó OR salida OR vuelve OR bienvenido OR despedida OR contrato OR incorporación)";
 const region = " (Perú OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Callao OR Matute)";
@@ -18,9 +18,9 @@ export const searches = [
   query("teamsA1",from(teams.slice(0,9)),clubTerms),
   query("teamsB1",from(teams.slice(9)),clubTerms),
   query("pressA1",from(pressA),filter),
-  query("pressB1","("+from(pressB).slice(1,-1)+" OR ("+from(regional)+region+"))",filter.replace(" OR fichajes","").replace(" OR refuerzos","")),
-  {key:"scouts1",query:from(scouts)+" " +
-    "(Perú OR Peru OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Cusco OR Tarma OR Moquegua OR Comerciantes OR Huancayo OR Mannucci OR Grau OR Garcilaso OR Chankas OR Sullana OR Callao OR Matute OR peruano) (fichaje OR firma OR llega OR préstamo OR refuerzo OR negocia OR acordo OR acerto OR oferta OR jugará OR salida OR desmiente) -is:retweet -is:reply"},
+  query("pressB2","("+from(pressB).slice(1,-1)+" OR ("+from(regional)+region+"))","(fichaje OR refuerzo OR préstamo OR acuerdo OR negocia OR oferta OR firmó OR firmará OR jugará OR llega OR renovación OR salida OR vuelve OR contrato OR cedido)"),
+  {key:"scouts2",query:from(scouts)+" " +
+    "(Perú OR Liga1 OR Universitario OR Alianza OR Melgar OR Cristal OR Cienciano OR Boys OR Cusco OR Tarma OR Moquegua OR Huancayo OR Mannucci OR Grau OR Garcilaso OR Chankas OR Gallese OR Concha OR peruano) (fichaje OR firma OR llega OR préstamo OR refuerzo OR negocia OR acerto OR oferta OR jugará OR salida OR desmiente) -is:retweet -is:reply"},
 ];
 
 // A changed query cannot reuse a page token. Replay from the earliest relevant
@@ -29,10 +29,12 @@ const legacy = {
   teamsA1:["peru1","peru2","clubs2","clubs1"],
   teamsB1:["clubs2","clubs1"],
   pressA1:["peru1","peru2"],
-  pressB1:["peru2","regional1"],
+  pressB2:["peru2","regional1"],
 };
 function checkpoint(key,cursors) {
   if (cursors[key]) return cursors[key];
+  const old = key==="pressB2" ? cursors.pressB1 : key==="scouts2" ? cursors.scouts1 : null;
+  if (old?.start) return {start:old.start};
   const starts=(legacy[key] || []).filter(k=>k!=="clubs1" || !cursors.clubs2)
     .map(k=>cursors[k]?.start).filter(Boolean).sort();
   return starts.length ? {start:starts[0]} : undefined;
@@ -84,7 +86,7 @@ export async function collect(lease, token, request = fetch, aiKey = "") {
     const response = await request(job.url, {
       headers: {Authorization:"Bearer " + token}, redirect:"error", signal:AbortSignal.timeout(6000),
     });
-    const optional=job.key==="teamsB1" || job.key==="scouts1";
+    const optional=job.key==="teamsB1" || job.key==="scouts2";
     if (optional && response.status===400){
       warn.push("revisar_fuentes");
       continue;
@@ -144,6 +146,7 @@ export async function collect(lease, token, request = fetch, aiKey = "") {
       continue;
     }
     const a=c.analysis=inspect(post,known[post.author_id],lease.roster,lease.reporters);
+    if (publicSignal(post,a)) a.publish=true;
     processed.set(c.id,a);
     if(aiKey && a.kind==="hold" && a.handle && ["sin_identidad","sin_afirmacion","anuncio_incompleto"].includes(a.reason)
       && post.text && calls<lease.aiSlots){

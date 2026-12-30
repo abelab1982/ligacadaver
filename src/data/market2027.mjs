@@ -2,8 +2,12 @@ import { clubAnnouncement } from "./xPosts2027.mjs";
 import { seasonTable } from "./archive2026.mjs";
 
 // Editorial snapshot. The market directory does not define the championship roster.
-export const cutoff = "28 dic 2026";
+export const cutoff = "29 dic 2026";
 const sources = {
+  archMel: { label:"Andina", url:"https://andina.pe/agencia/noticia-el-fbc-melgar-hizo-oficial-fichaje-del-mediocampista-jean-pierre-archimbaud-1105434.aspx" },
+  estradaExit: { label:"RPP", url:"https://rpp.pe/futbol/descentralizado/alianza-lima-anuncio-la-salida-de-josue-estrada-fichajes-liga-1-noticia-1724902" },
+  nunez: { label:"Cienciano", url:"https://cienciano.com/2026/12/06/orlando-nunez-es-nuevo-refuerzo-de-cienciano/" },
+  concha: { label:"El Comercio", url:"https://elcomercio.pe/deporte-total/futbol-peruano/universitario-jairo-concha-podria-dejar-la-u-fecha-limite-de-su-decision-y-la-opcion-de-deportivo-cali-noticia/?outputType=amp" },
   choi: { label: "Fútbol Peruano", url: "https://www.futbolperuano.com/liga-1/noticias/liga-1-deportivo-moquegua-suma-un-nuevo-refuerzo-para-2027-618277" },
   vidales: { label: "Depor", url: "https://depor.com/futbol-peruano/descentralizado/universitario-jhonny-vidales-es-anunciado-como-refuerzo-para-el-2027-liga-1-fichajes-noticia/" },
   carrillo: { label: "RPP", url: "https://rpp.pe/futbol/descentralizado/andre-carrillo-volvera-a-alianza-lima-en-2027-tiene-acuerdo-de-palabra-por-dos-temporadas-noticia-1724067?itlk=ikmasleido" },
@@ -80,6 +84,7 @@ const directory = [
     arrival("Francisco Arancibia", "Deportivo Garcilaso", "cristal"),
   ] },
   { id: "mel", name: "FBC Melgar", slug: "melgar", moves: [
+    arrival("Jean Pierre Archimbaud", "Alianza Lima", "archMel"),
     arrival("Juan David Lucumí", "ADT"),
     arrival("Carlos Grados", "Deportivo Moquegua", "grados"),
     arrival("Oswaldo Valenzuela", "Cusco FC", "grados"),
@@ -95,7 +100,7 @@ const directory = [
     arrival("Alexis Arias", "Comerciantes Unidos", "arias"),
     arrival("Renato Rojas", "Comerciantes Unidos"),
     arrival("Hugo Ancajima", "Juan Pablo II", "ancajima"),
-    arrival("Orlando Núñez", "ADT"),
+    arrival("Orlando Núñez", "ADT", "nunez"),
     arrival("Cristian Vega", "Universidad San Martín"),
     arrival("Flavio Alcedo", "Sporting Cristal", "alcedo", "Préstamo"),
   ] },
@@ -216,7 +221,7 @@ function exit(player, ref = "mercado", kind = "Baja", to = "", announced = false
 }
 const otherExits = {
   ali: [
-    exit("Jean Pierre Archimbaud", "archExit"),
+    exit("Josué Estrada", "estradaExit"),
     exit("Mateo Antoni", "antoni", "Fin de préstamo", "Argentinos Juniors"),
     exit("Alessandro Burlamaqui", "burlamaqui", "Baja", "Torreense"),
   ],
@@ -270,14 +275,13 @@ const leads = {
     lead("Pedro Gallese", "Gestiones", "Su llegada depende de la salida de Deportivo Cali.", "gallese"),
     lead("Renato Tapia", "Interés", "Alianza consultó por él. El volante prioriza seguir en el exterior.", "tapia"),
     lead("Oslimg Mora", "Oferta rechazada", "Sport Boys rechazó la primera propuesta.", "mora"),
-    lead("Josué Estrada", "Acuerdo reportado", "Posible cesión a la Universidad San Martín.", "estrada", true),
   ],
   uni: [
+    lead("Jairo Concha", "Interés", "Deportivo Cali figura como opción. La salida sigue sin confirmarse.", "concha", true),
     lead("Rodrigo Ureña", "Interés", "El regreso requiere un acuerdo con Millonarios.", "urena"),
     lead("Bryan Reyna", "Posible retorno", "Belgrano dejó abierta la opción de otro préstamo.", "reyna"),
   ],
   cri: [lead("Renato Tapia", "Interés", "El volante también fue vinculado a Alianza. Prefiere seguir en el extranjero.", "tapia")],
-  mel: [lead("Jean Pierre Archimbaud", "Interés", "Se reportó interés de Melgar. La despedida de Alianza no confirma su destino.", "melarch")],
   sba: [
     lead("Sebastián Aranda", "Posible retorno", "Podría volver luego de su préstamo en el FK Auda.", "aranda"),
     lead("Carlos Solís", "Voceado", "Se menciona al arquero de ADT para el arco rosado.", "mercado"),
@@ -296,7 +300,6 @@ const leads = {
   cha: [lead("Juan Manuel Tévez", "Interés", "El delantero figura entre las opciones tras su salida de Cusco FC.", "tevez")],
   usm: [
     lead("Josué Estrada", "Acuerdo reportado", "Préstamo desde Alianza Lima pendiente de anuncio.", "estrada"),
-    lead("Jean Pierre Archimbaud", "Interés", "Se reportó interés de San Martín. La despedida de Alianza no confirma su destino.", "archimbaud"),
     lead("Yordi Vílchez", "Voceado", "Se menciona su llegada desde FC Cajamarca.", "mercado"),
     lead("Caín Fara", "Voceado", "Posible incorporación tras dejar Universitario.", "mercado"),
   ],

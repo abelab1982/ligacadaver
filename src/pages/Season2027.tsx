@@ -1,5 +1,6 @@
 import { FeedbackFooter } from "@/components/FeedbackFooter";
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { subscribe, version } from "@/lib/liveMarket.mjs";
+import { useSyncExternalStore, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowDownLeft, ArrowUpRight, CircleCheck, ChevronRight, MessageSquareMore, Newspaper, Radar, Search, Star } from "lucide-react";
 import { MarketCard } from "@/components/MarketCard";
@@ -99,7 +100,7 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
           <Crest club={club} />
           <div className="min-w-0 flex-1">
             <h1><span className="sr-only">Fichajes de </span>{club.name}<span className="sr-only"> 2027</span></h1>
-            <p className="text-sm mt-1">Corte al {cutoff}</p>
+            <p className="text-sm mt-1">Corte editorial · {cutoff}{version() > 0 && " + anuncios de X"}</p>
             {account && <a className="inline-flex items-center gap-1 text-sm text-sky-300 font-semibold py-1 break-all"
               aria-label={"X oficial de "+club.name+" @"+account.handle}
               href={account.profile} target="_blank" rel="noopener noreferrer" onClick={() => measure("source_open")}>
@@ -143,10 +144,10 @@ function ClubDetails({ club, favorite, toggle }: { club: Club; favorite: boolean
                 onClick={() => measure("source_open")} aria-label={"Anuncio oficial de "+club.name+" sobre "+m.player}>
                 <CircleCheck size={16}/> X oficial · {m.officialPost.label} <ArrowUpRight className="ml-auto" size={17}/>
               </a>}
-              <a href={m.source.url} onClick={() => measure("source_open")} target="_blank" rel="noopener noreferrer"
+              {m.officialPost?.url !== m.source.url && <a href={m.source.url} onClick={() => measure("source_open")} target="_blank" rel="noopener noreferrer"
                 aria-label={"Fuente de " + m.player + " en " + m.source.label}>
                 <span className="text-muted-foreground">{m.officialPost ? "Ver nota" : "Fuente"}</span> {m.source.label}<ArrowUpRight className="ml-auto" size={17}/>
-              </a>
+              </a>}
               <MovePosts key={active + m.player} player={m.player} club={club.id} category={active} />
             </li>)}
           </ul>
@@ -201,7 +202,7 @@ function Directory({ favorite, choose }: { favorite: string; choose: () => void 
       <div className="market-wrap">
         <p className="kicker">Liga 1 Perú &nbsp; / &nbsp; 2027</p>
         <h1>Mercado <span>de pases</span></h1>
-        <p>{clubs.length} clubes · Corte al {cutoff}</p>
+        <p>{clubs.length} clubes · Corte editorial · {cutoff}{version() > 0 && " + anuncios de X"}</p>
       </div>
     </section>}
     <div className="market-wrap">
@@ -209,7 +210,7 @@ function Directory({ favorite, choose }: { favorite: string; choose: () => void 
     {ready && <Simulator season={season} favorite={favorite} />}
     <div className="market-layout">
     <section className="directory">
-    {selected && <div className="league-label"><h2>Mercado de pases 2027</h2><span>{clubs.length} clubes · Corte al {cutoff}</span></div>}
+    {selected && <div className="league-label"><h2>Mercado de pases 2027</h2><span>{clubs.length} clubes · Corte editorial · {cutoff}{version() > 0 && " + anuncios de X"}</span></div>}
     <MarketTabs counts={counts} />
     <div className="market-filters">
       <label className="panel flex items-center gap-2 px-3 flex-auto">
@@ -264,6 +265,7 @@ function Directory({ favorite, choose }: { favorite: string; choose: () => void 
 }
 
 export default function Season2027() {
+  useSyncExternalStore(subscribe, version, version);
   const { slug } = useParams();
   const [search] = useSearchParams();
   const {pathname}=useLocation();

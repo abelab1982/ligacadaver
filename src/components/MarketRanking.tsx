@@ -1,4 +1,5 @@
 import { useSearchParams } from "react-router-dom";
+import { getTeamLogo } from "@/data/teamLogos";
 import { ChevronDown } from "lucide-react";
 import { clubs } from "@/data/market2027.mjs";
 import { selectPosts, posts } from "@/data/xPosts2027.mjs";
@@ -41,7 +42,7 @@ export default function MarketRanking({club}: {club: string}) {
   return <>
     <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
       <div><h2 className="text-xl font-bold">Resultados por periodista</h2>
-        <p className="text-xs text-muted-foreground">Corte al {reviewedThrough} · Hora de Lima</p></div>
+        <p className="text-xs text-muted-foreground">Revisión editorial · {reviewedThrough} · Hora de Lima</p></div>
       <select className="rounded-xl py-3 px-2 max-w-full bg-muted text-sm" aria-label="Filtrar ranking por equipo"
         value={club} onChange={e => choose(e.target.value)}>
         <option value="">Todos los equipos</option>
@@ -73,6 +74,7 @@ export default function MarketRanking({club}: {club: string}) {
       <div className="space-y-2 pb-4 text-muted-foreground">
         <p>Evaluamos una afirmación concreta sobre un jugador y su destino por periodista. Si repite la información, cuenta solo la primera publicación anterior al anuncio. Las citas y las notas que reproducen el mismo reporte se atribuyen al autor original.</p>
         <p>La bienvenida del club de destino confirma el acierto. Para marcar un fallo exigimos evidencia fechada que descarte el pase. Los casos abiertos no suman ni restan.</p>
+        <p>La cobertura muestra los destinos de todos los pronósticos revisados de cada periodista. Destacamos una especialidad si un equipo reúne al menos tres pronósticos y más de la mitad de su muestra global.</p>
         <p>La tasa divide los aciertos entre los aciertos y los fallos. La anticipación es la mediana del tiempo hasta el anuncio del club en X, en horas completas.</p>
         <p>Una primicia en la muestra exige dos o más pronósticos comparables de distintos periodistas. Solo se asigna al primero si no hay empate y el club confirma el pase.</p>
         <p>Un pase puede aparecer en los dos clubes y solo cuenta una vez en el total por periodista. Los filtros recalculan la muestra. Esta selección editorial no cubre toda la trayectoria de cada fuente.</p>
@@ -91,6 +93,12 @@ export default function MarketRanking({club}: {club: string}) {
             </div>
             {row.rate !== null && <strong className="text-emerald-400">{(row.rate * 100).toFixed(1).replace(".",",")}%</strong>}
             <ChevronDown size={17} className="group-open:rotate-180" />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+            {row.specialty ? "Especialidad" : "Destinos cubiertos"}
+            {row.coverage.map(c=><span key={c.id} className={"inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-1 "+(c.id===row.specialty?"text-primary font-bold":"")}>
+              <img alt="" src={getTeamLogo(c.id)} className="h-4 w-4 object-contain"/>{byId.get(c.id)} · {c.count}
+            </span>)}
           </div>
           <div className="flex flex-wrap text-sm gap-x-4 mt-3">
             <span>{row.hits} {row.hits === 1 ? "acierto" : "aciertos"}</span>

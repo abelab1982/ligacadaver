@@ -111,7 +111,7 @@ export default function RadarAdmin() {
           <RadarTrail signals={pilot.items}/>
           {pilot.automation && <MarketTrial trial={pilot.automation} pool={pilot.pool??[]} items={pilot.items} />}
           <h2 className="text-xl font-bold mt-6">Revisión editorial · {pilot.pending} pendientes</h2>
-          <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes recientes, con prioridad para las posibles despedidas pendientes. Guardar una referencia la deja en la lista privada para edición. La publicación y el ranking requieren revisión aparte.</p>
+          <p className="text-sm my-3 text-muted-foreground">Se muestran hasta 100 mensajes recientes, con prioridad para las posibles despedidas pendientes. Guardar una referencia la deja en la lista privada para edición. Los anuncios oficiales inequívocos se incorporan automáticamente. Las demás propuestas requieren revisión.</p>
           {!pilot.items.length && <p>La bandeja está vacía.</p>}
           <ul>{[...pilot.items].sort((a,b)=>priority(b)-priority(a)).map(item => <ReviewRow key={item.id} item={item} busy={busy} save={run} />)}</ul>
         </>}

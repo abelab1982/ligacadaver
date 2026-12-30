@@ -1,14 +1,14 @@
 # Piloto de fichajes 2027
 
-El catálogo incluye 18 cuentas de clubes y 26 fuentes de prensa y comunidad. La quinta búsqueda cubre seis periodistas con términos de fútbol peruano. Las dos primeras búsquedas se limitan a clubes e incluyen fórmulas de despedida y agradecimiento. Las siguientes separan la cobertura de prensa. Las consultas nuevas retoman la fecha de inicio más antigua de sus grupos anteriores sin reutilizar tokens de página. Los nombres incompletos en una despedida pasan a revisión prioritaria y solo se sugiere un nombre compuesto si hay un único candidato. El agradecimiento por sí solo no confirma una baja. Con la reserva completa se piden hasta 56 publicaciones y quedan al menos cuatro unidades para identificar autores. Las citas y referencias externas quedan fuera de la puntuación automática.
+El catálogo incluye 18 cuentas de clubes y 30 fuentes de prensa y comunidad. La quinta búsqueda cubre ocho periodistas con términos de fútbol peruano. Las dos primeras búsquedas se limitan a clubes e incluyen fórmulas de despedida y agradecimiento. Las siguientes separan la cobertura de prensa. Las consultas nuevas retoman la fecha de inicio más antigua de sus grupos anteriores sin reutilizar tokens de página. Los nombres incompletos en una despedida pasan a revisión prioritaria y solo se sugiere un nombre compuesto si hay un único candidato. El agradecimiento por sí solo no confirma una baja. Con la reserva completa se piden hasta 56 publicaciones y quedan al menos cuatro unidades para identificar autores. Las citas y referencias externas quedan fuera de la puntuación automática.
 
-Aplicar la migración radar_source_trails después de cargar el catálogo. En /admin/radar el editor puede registrar la fuente original y el hilo de Transfermarkt. No se consulta ni se procesa el sitio automáticamente. Los enlaces de X se comparan por ID, jugador y club. Los avisos privados no son anuncios oficiales.
+Aplicar radar_source_trails y radar_official_feed después de cargar el catálogo. En /admin/radar el editor puede registrar la fuente original y el hilo de Transfermarkt. Se detectan enlaces de hilos en X y se pueden pegar citas con enlaces para elegir la fuente original. No se consulta el sitio automáticamente. Los enlaces de X se comparan por ID, jugador y club. Los avisos privados no son anuncios oficiales.
 
 El piloto arranca en pausa y consume como máximo 4 000 unidades de lectura estimadas durante toda su vida, sin reinicios mensuales. La tarifa de referencia es de USD 0.005 por publicación y USD 0.01 por consulta de autor. Se reservan hasta 60 unidades por tanda entre ambos conceptos. Revisar la [tarifa de X](https://docs.x.com/x-api/getting-started/pricing) antes de activar. El saldo de X prevalece sobre la estimación.
 
 ## Cuentas de clubes
 
-El directorio público, el revisor y el recolector usan channels.mjs. Las cuentas permitidas en official pueden respaldar movimientos de su propio club. En observación quedan Los Chankas, Juan Pablo II y Deportivo Moquegua. Verificar identidad institucional antes de habilitarlas. Mantener el filtro de autor, los descartes por ambigüedad y la revisión previa a publicación.
+El directorio público, el revisor y el recolector usan channels.mjs. Las cuentas permitidas en official pueden respaldar movimientos de su propio club. En observación quedan Los Chankas, Juan Pablo II y Deportivo Moquegua. Verificar identidad institucional antes de habilitarlas. Mantener el filtro de autor, los descartes por ambigüedad y la revisión de los casos ambiguos.
 
 Referencias para las nuevas cuentas
 
@@ -44,3 +44,10 @@ La IA auxiliar usa OpenRouter y está apagada por defecto. Solo después de conf
 Un fallo ambiguo detiene el proceso y retiene la reserva de la tanda completa. Revisar el panel de consumo de X antes de reanudar. No restablecer el contador para saltarse el tope. Con menos de diez lecturas disponibles se detiene el piloto porque X exige un lote mínimo de diez. Reiniciar la ventana vencida abandona las horas sin procesar y conserva el consumo.
 
 Ejecutar `node --test scripts/*.test.mjs` desde la raíz. Las pruebas locales no hacen llamadas a X.
+
+
+## Publicación automática
+
+El recolector marca publish únicamente para declaraciones completas de una cuenta habilitada, con un jugador del catálogo. La función liga_market_signals devuelve solo identificador, fecha, jugador, equipo, tipo y cuenta. No expone el texto, las sugerencias del modelo ni los mensajes retenidos. Cada carga del mercado aplica las señales al catálogo editorial. Ante un error se conserva la versión editorial. Los cambios posteriores al corte requieren JavaScript. Los HTML prerenderizados corresponden al último despliegue.
+
+Descartar una señal desde el panel la retira del canal automático en la siguiente carga. Para corregir una entrada que ya forma parte del catálogo editorial hay que editar también el catálogo. Las altas solo resuelven pronósticos revisados del mismo jugador y destino. Las bajas no dan puntos.

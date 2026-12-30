@@ -12,7 +12,7 @@ const now="2026-12-29T13:00:00Z", lease={now,cursors:{},reserved:60};
 const first="CristhianFanrr2", second="PSierraR";
 test("five batches separate club farewells and press reports",()=>{
  const jobs=plan(lease);
- assert.deepEqual(jobs.map(j=>j.key),["teamsA1","teamsB1","pressA1","pressB1","scouts1"]);
+ assert.deepEqual(jobs.map(j=>j.key),["teamsA1","teamsB1","pressA1","pressB2","scouts2"]);
  assert.equal(jobs.reduce((n,j)=>n+j.size,0),56);
  assert.equal(sourceCount+clubs.length,accounts.length);
  assert.ok(allSources.every(s=>accounts.includes(s.handle)));
@@ -21,7 +21,7 @@ test("five batches separate club farewells and press reports",()=>{
    assert.ok(jobs[4].url.searchParams.get("query").includes("from:"+h));
  }
  assert.equal(plan({...lease,reserved:50}).length,5);
- assert.equal(new Set(accounts).size,44);
+ assert.equal(new Set(accounts).size,48);
 });
 test("quoted IDs and X links resolve locally, while relays never score",()=>{
  const post={id:"123",text:"André Carrillo jugará en Alianza Lima https://t.co/x",

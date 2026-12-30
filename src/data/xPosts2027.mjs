@@ -3,6 +3,13 @@
 // Only an editorially reviewed post from the matching club can confirm its own movement.
 import { official as channels, ownerOf } from "../../supabase/functions/x-radar/channels.mjs";
 const articles = {
+  archMel:"https://andina.pe/agencia/noticia-el-fbc-melgar-hizo-oficial-fichaje-del-mediocampista-jean-pierre-archimbaud-1105434.aspx",
+  estradaExit:"https://rpp.pe/futbol/descentralizado/alianza-lima-anuncio-la-salida-de-josue-estrada-fichajes-liga-1-noticia-1724902",
+  virhuez:"https://www.winsports.co/futbol-colombiano/noticias/pedro-gallese-estaria-cerca-de-definir-su-futuro-con-deportivo-cali-488286",
+  capera:"https://elcomercio.pe/deporte-total/futbol-peruano/universitario-jairo-concha-podria-dejar-la-u-fecha-limite-de-su-decision-y-la-opcion-de-deportivo-cali-noticia/?outputType=amp",
+  hurtado:"https://www.futbolperuano.com/liga-1/noticias/deportivo-cali-pone-precio-a-pedro-gallese-y-alianza-lima-ya-conoce-cuanto-debera-pagar-por-su-fichaje-617788",
+  franco:"https://libero.pe/futbol-peruano/alianza-lima/2026/12/01/fichajes-alianza-lima-quiere-dar-batacazo-tres-figuras-de-seleccion-peruana-pablo-guede-quiere-88005",
+  nunez:"https://libero.pe/futbol-peruano/liga-1/2026/12/06/fichajes-fue-pretendido-alianza-lima-ahora-sorprende-en-mercado-ser-jugador-de-cienciano-cerro-278052",
   pipe: "https://www.futbolperuano.com/liga-1/noticias/universitario-busca-convencer-a-millonarios-para-la-vuelta-de-rodrigo-urena-616926",
   reyna: "https://www.eldiez.com.pe/liga-1/bryan-reyna-no-se-quedaria-en-universitario-y-revelaron-que-ya-negocia-con-cienciano-campeon-de-copa-sudamericana-noticia/",
   solis: "https://www.americatv.com.pe/deportes/amp/futbol-peruano/sport-boys-ficharia-exaquero-universitario-buscar-titulo-su-centenario-carlos-solis-adt-liga-1-n457246",
@@ -41,6 +48,8 @@ const articles = {
   santos: "https://bolavip.com/pe/liga-1/los-2-campeones-con-alianza-lima-que-irian-a-la-san-martin-para-la-temporada-2027",
 };
 const accounts = {
+  Aaron_virhuez:"Aarón Virhuez", JulianCaperaB:"Julián Capera",
+  ferchohurtado22:"Fernando Hurtado", FrancoLostaunau:"Franco Lostaunau",
   CristhianFanrr2: "Cristhian Fanárraga",
   PSierraR: "Pipe Sierra",
   luissfabiani: "Luis Fabiani",
@@ -87,9 +96,13 @@ function post(id, handle, limaTime, player, context, clubs, article, official = 
   };
 }
 const vidales = { uni: "altas", mel: "bajas" };
-const sanMartin = { ali: "voceados", usm: "voceados" };
+const sanMartin = { ali: "bajas", usm: "voceados" };
 
 export const posts = [
+  post("2138033387189195118","ClubALoficial","2026-12-29T17:04","Josué Estrada",
+    "Alianza Lima se despidió del lateral. Su próximo club sigue por confirmar.",{ali:"bajas"},"estradaExit",true),
+  post("2137921202526081465","MelgarOficial","2026-12-29T09:38","Jean Pierre Archimbaud",
+    "Melgar anunció el regreso del volante a Arequipa.",{mel:"altas"},"archMel",true),
   post("2137713451585638404", "ClubALoficial", "2026-12-28T19:52", "Jean Pierre Archimbaud",
     "Alianza Lima se despidió del volante. El club no anunció su próximo equipo.", {ali:"bajas"}, "archExit", true),
   post("2133186076588073211", "PSierraR", "2026-12-16T08:02", "Rodrigo Ureña",
@@ -99,7 +112,7 @@ export const posts = [
   post("2127224985349746873", "luissfabiani", "2026-11-29T21:15", "André Carrillo",
     "Fabiani describe negociaciones avanzadas por el regreso del extremo a Alianza.", {ali:"voceados"}, "fabiani"),
   post("2132840960937570376", "CHELONETA10", "2026-12-15T09:11", "Jean Pierre Archimbaud",
-    "Merizalde señala el interés de Melgar por recuperar al mediocampista.", {mel:"voceados",ali:"bajas"}, "archi"),
+    "Merizalde señala el interés de Melgar por recuperar al mediocampista.", {mel:"altas",ali:"bajas"}, "archi"),
   post("2124878871258427816", "MacedoJeronimo", "2026-11-23T09:52", "Carlos Solís",
     "Macedo reporta conversaciones avanzadas entre el arquero de ADT y Sport Boys.", {sba:"voceados",adt:"voceados"}, "solis"),
   post("2133717585548263791", "ClubSCristal", "2026-12-17T19:14", "Alec Deneumostier",
@@ -137,11 +150,13 @@ export const posts = [
   post("2136837118005498087", "CHELONETA10", "2026-12-26T09:50", "Josué Estrada",
     "Merizalde reporta una cesión de Alianza Lima a San Martín.", sanMartin, "santos"),
   post("2136675714229326075", "Gonza1583", "2026-12-25T23:09", "Jean Pierre Archimbaud",
-    "El volante evalúa una propuesta de San Martín, según Gonzalo.", {usm:"voceados",ali:"bajas"}, "santos"),
+    "El volante evalúa una propuesta de San Martín, según Gonzalo.", {ali:"bajas"}, "santos"),
   post("2136502395018375516", "olsendeportes", "2026-12-25T11:40", "Rodrigo Ureña",
     "Olsen informa sobre el interés de la U y el contrato vigente con Millonarios.", { uni: "voceados" }, "urena"),
   post("2135519773458866217", "kevin23pacheco", "2026-12-22T18:36", "André Carrillo",
     "Pacheco reporta un acuerdo verbal con Alianza Lima.", { ali: "voceados" }, "carrillo"),
+  post("2135452380434927695","ferchohurtado22","2026-12-22T14:08","Pedro Gallese",
+    "Hurtado consultó al vicepresidente de Deportivo Cali por la continuidad del arquero. El club exigía el pago de la cláusula para liberarlo.",{ali:"voceados"},"hurtado"),
   post("2135517601316888951", "CHELONETA10", "2026-12-22T18:27", "Pedro Gallese",
     "Merizalde señala que quedaba por resolver el pago de la cláusula.", { ali: "voceados" }, "gallese"),
   post("2129247605733654586", "gersoncuba2603", "2026-12-05T11:12", "Jhonny Vidales",
@@ -155,7 +170,7 @@ export function forMove(clubId, category, player) {
 }
 export function selectPosts(clubId = "", account = "") {
   return posts.filter(p => (!clubId || Object.hasOwn(p.clubs, clubId)) &&
-    (!account || p.handle === account)).sort((a,b) => b.date.localeCompare(a.date));
+    (!account || p.handle === account)).sort((a,b) => Date.parse(b.date)-Date.parse(a.date));
 }
 
 // This directory is editorial. A recommendation is not a live subscription,
@@ -178,6 +193,7 @@ export function clubSource(id) {
 
 const coverage = {
   uni: [
+    reporter("JulianCaperaB","Cubrió la opción de Deportivo Cali para Jairo Concha.","capera"),
     reporter("PSierraR", "Desde Colombia siguió la propuesta a Millonarios por Rodrigo Ureña.", "pipe"),
     reporter("CristhianFanrr2", "Cubrió las conversaciones de Bryan Reyna con Cienciano.", "reyna"),
     reporter("gianfzelaya", "Seguimiento de posibles incorporaciones internacionales. En evaluación.", "", true),
@@ -186,6 +202,9 @@ const coverage = {
     reporter("olsendeportes", "Mercado colombiano. Informó sobre la situación contractual de Rodrigo Ureña.", "urena"),
   ],
   ali: [
+    reporter("Aaron_virhuez","Informó sobre el futuro de Pedro Gallese en Deportivo Cali.","virhuez"),
+    reporter("ferchohurtado22","Consultó al vicepresidente de Deportivo Cali por la cláusula de Gallese.","hurtado"),
+    reporter("FrancoLostaunau","Seguimiento a los posibles refuerzos de la selección peruana para Alianza.","franco",true),
     reporter("luissfabiani", "Sigue a Corinthians en Brasil. Informó sobre la negociación por André Carrillo.", "fabiani"),
     reporter("kevin23pacheco", "Reportó el acuerdo verbal con André Carrillo.", "carrillo"),
     reporter("CHELONETA10", "Siguió las gestiones por Pedro Gallese y la posible cesión de Josué Estrada.", "gallese"),
@@ -207,7 +226,7 @@ const coverage = {
   cie: [
     reporter("CristhianFanrr2", "Reportó conversaciones con Bryan Reyna.", "reyna"),
     reporter("MacedoJeronimo", "Reportó el acuerdo con Alexis Arias tras su paso por Comerciantes Unidos.", "chaka"),
-    reporter("Gusadro", "Cobertura de Cienciano. La referencia en X sobre José Manzaneda es de 2025.", "manzaneda", true),
+    reporter("Gusadro", "Cubrió la incorporación de Orlando Núñez a Cienciano.", "nunez"),
     reporter("AndresCaba04", "Mercado boliviano. Reportó la posible llegada de Roberto Hinojoza desde Blooming.", "hinojoza"),
     source("Ciencianista", "Comunidad", "Pistas de la hinchada. La referencia en X sobre Christian Cueva es de 2024.", "cueva", true),
   ],
@@ -238,11 +257,15 @@ export const developments = [
       detail:"Gonzalo informó de una propuesta de San Martín."},
     {date:"2026-12-28", label:"Baja anunciada", source:"Alianza Lima", url:"https://x.com/ClubALoficial/status/2137713451585638404",
       detail:"Alianza se despidió de Archimbaud sin confirmar destino."},
+    {date:"2026-12-29", label:"Alta anunciada", source:"FBC Melgar", url:"https://x.com/MelgarOficial/status/2137921202526081465",
+      detail:"Melgar confirmó su regreso a Arequipa."},
   ]},
   {player:"Pedro Gallese", clubs:["ali"], events:[
     {date:"2026-12-02", label:"Desmentido de ese día", source:"Jessica Barrios · Bolavip", url:articles.cali,
       detail:"Juan Pablo Cobo, director deportivo de Deportivo Cali, negó que Alianza se hubiera acercado hasta esa fecha."},
-    {date:"2026-12-22", label:"Gestión posterior", source:"Marcello Merizalde", url:"https://x.com/CHELONETA10/status/2135517601316888951",
+    {date:"2026-12-22T14:08:00-05:00", label:"Condición de salida", source:"Fernando Hurtado", url:"https://x.com/ferchohurtado22/status/2135452380434927695",
+      detail:"En conferencia, Deportivo Cali indicó que la salida requería pagar la cláusula."},
+    {date:"2026-12-22T18:27:00-05:00", label:"Gestión posterior", source:"Marcello Merizalde", url:"https://x.com/CHELONETA10/status/2135517601316888951",
       detail:"Merizalde reportó que el pago de la cláusula seguía pendiente."},
   ]},
   {player:"Jair Moretti", clubs:["cri","adt","cus"], events:[
