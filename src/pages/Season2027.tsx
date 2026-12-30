@@ -1,3 +1,4 @@
+import { FeedbackFooter } from "@/components/FeedbackFooter";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, Navigate, useLocation, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, ArrowRight, ArrowDownLeft, ArrowUpRight, CircleCheck, ChevronRight, MessageSquareMore, Newspaper, Radar, Search, Star } from "lucide-react";
@@ -301,5 +302,6 @@ export default function Season2027() {
         <Link to="/historico/2026" className="action mt-5">Ver histórico 2026 <ChevronRight size={16} /></Link>
       </aside>}
     </main>
+    <FeedbackFooter section={club?.name ?? (showX ? "Radar de X" : "Mercado de pases 2027")} />
   </div>;
 }

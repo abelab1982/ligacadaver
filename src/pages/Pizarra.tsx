@@ -1,3 +1,4 @@
+import { FeedbackFooter } from "@/components/FeedbackFooter";
 import { useSearchParams } from "react-router-dom";
 import { elevens } from "@/components/pizarra/elevens";
 import { measure } from "@/lib/measurement";
@@ -38,6 +39,7 @@ export default function Pizarra() {
         }}
       />
       <TacticalBoard key={id} draftId={id} />
+      <FeedbackFooter section="Pizarra" />
     </div>
   );
 }

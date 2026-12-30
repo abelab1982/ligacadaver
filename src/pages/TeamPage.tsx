@@ -1,3 +1,4 @@
+import { FeedbackFooter } from "@/components/FeedbackFooter";
 import { useParams, Link } from "react-router-dom";
 import { ArrowLeft, MapPin, Building2, Mountain } from "lucide-react";
 import { getTeamIdFromSlug, teamIdToSlug } from "@/data/teamSlugs";
@@ -203,6 +204,7 @@ const TeamPage = () => {
           </div>
         </section>
       </div>
+      <FeedbackFooter section={team.name + " · 2026"} />
     </div>
   );
 };

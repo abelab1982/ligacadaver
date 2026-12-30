@@ -1,3 +1,4 @@
+import { FeedbackFooter } from "@/components/FeedbackFooter";
 import { useRef } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { Trophy } from "lucide-react";
@@ -152,6 +153,7 @@ export default function Archive2026() {
           </aside>
         </div>
       </main>
+      <FeedbackFooter section="Histórico 2026" />
     </div>
   );
 }

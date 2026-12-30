@@ -1,3 +1,4 @@
+import { FeedbackFooter } from "@/components/FeedbackFooter";
 import { Header } from "@/components/Header";
 import { TopScorersTable } from "@/components/TopScorersTable";
 import { Seo } from "@/components/Seo";
@@ -17,6 +18,7 @@ const GoleadoresPage = () => {
         <p className="text-sm text-muted-foreground mb-6">Liga 1 — Temporada 2026</p>
         <TopScorersTable />
       </main>
+      <FeedbackFooter section="Goleadores" />
     </div>
   );
 };

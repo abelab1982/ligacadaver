@@ -1,3 +1,4 @@
+import { FeedbackFooter } from "@/components/FeedbackFooter";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Calculator } from "lucide-react";
 import { Header } from "@/components/Header";
@@ -177,6 +178,7 @@ const RoundPage = ({ tournament: tournamentSlug }: RoundPageProps) => {
           </Link>
         </nav>
       </main>
+      <FeedbackFooter section={tournament.label + " · Fecha " + round + " · 2026"} />
     </div>
   );
 };
