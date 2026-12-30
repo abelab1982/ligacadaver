@@ -124,6 +124,17 @@ function clubRoute(club, index) {
   };
 }
 
+const quantity = (n, noun) => n+" "+noun+(n===1?"":"s");
+function reporterSection(row) {
+  const coverage = row.coverage.map(({id,count}) =>
+    clubs.find(c=>c.id===id)?.name+" ("+count+")").join(", ");
+  return {heading:row.author, paragraphs:[
+    [quantity(row.hits,"acierto"),quantity(row.misses,"fallo"),quantity(row.pending,"pendiente")].join(" · "),
+    row.medianHours == null ? "Sin aciertos cerrados" : "Anticipación mediana de "+quantity(row.medianHours,"hora"),
+    "Destinos cubiertos · "+coverage,
+  ]};
+}
+
 export const staticRoutes = [
   { ...market, path: "/", priority: "1.0" },
   market,
@@ -142,9 +153,9 @@ export const staticRoutes = [
   },
   {
     path:"/2027/radar/ranking",lastmod:"2026-12-29",title:"Aciertos de periodistas en fichajes de Liga 1 Perú 2027",
-    heading:"Aciertos del mercado",intro:"La tasa de aciertos aparece desde "+minimumResolved+" pronósticos resueltos por periodista. Una negociación abierta no cuenta como fallo.",
+    heading:"Ranking de dateros",intro:"La tasa de aciertos aparece desde "+minimumResolved+" pronósticos resueltos por periodista. Una negociación abierta no cuenta como fallo.",
     description:"Compara pronósticos de fichajes con los anuncios de los clubes. Revisa aciertos, fallos y casos pendientes por periodista.",
-    sections:ranking(cases).map(r=>({heading:r.author,paragraphs:[r.hits+" aciertos · "+r.misses+" fallos · "+r.pending+" pendientes",r.medianHours == null ? "Sin aciertos cerrados" : "Anticipación mediana de "+r.medianHours+" horas"]})),
+    sections:ranking(cases).map(reporterSection),
     priority:"0.8",changefreq:"daily",
   },
   ...clubs.map(clubRoute),

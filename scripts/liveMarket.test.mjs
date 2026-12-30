@@ -80,3 +80,15 @@ test("filtering cannot manufacture a specialty from a single case",()=>{
  assert.equal(ranking(sample.slice(0,5),"sba")[0].specialty,"ali");
  assert.equal(ranking(sample.slice(0,1))[0].specialty,null);
 });
+
+test("the public ranking snapshot agrees with the reviewed destinations",async()=>{
+  const {findRoute}=await import("../src/data/seoRoutes.mjs");
+  const page=findRoute("/2027/radar/ranking");
+  assert.equal(page.heading,"Ranking de dateros");
+  assert.equal(page.sections.length,ranking(cases).length);
+  for(const section of page.sections){
+    assert.doesNotMatch(section.paragraphs.join(" "),/\b1 (aciertos|fallos|pendientes|horas)\b/);
+    assert.match(section.paragraphs[2],/Destinos cubiertos/);
+    assert.ok(!section.paragraphs[2].includes("undefined"));
+  }
+});
